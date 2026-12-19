@@ -488,7 +488,20 @@ function touch(pan){ const a=audio(); if(!a) return;
 async function playBell(){ const a=audio(); if(!a||P.vol<=0) return;
   const b=await clip(SND.bell);
   if(b) playAt(b,a.currentTime+.05,null,a.destination,P.vol*P.vol*1.6); else bowl(174.6,10,.38); }
-document.addEventListener('pointerdown',()=>{ if(!ac) preload(); else if(ac.state==='suspended') ac.resume(); },true);
+document.addEventListener('pointerdown',()=>{ if(!ac) preload(); else if(ac.state!=='running') ac.resume(); },true);
+/* iOS only lets a page start sound when a tap completes (touchend / click), not when it begins, and it can
+   pause sound again when the app goes to the background. So on every completed tap: make sure sound is running,
+   and the first time, play a silent sample and say a silent word so the bell and the voice may play later. */
+let soundUnlocked=false;
+function unlockSound(){
+  const a=audio(); if(!a) return;
+  if(a.state!=='running') a.resume();
+  if(!soundUnlocked){ soundUnlocked=true; preload();
+    try{ const b=a.createBuffer(1,1,22050), s=a.createBufferSource(); s.buffer=b; s.connect(a.destination); s.start(0); }catch(e){}
+    try{ if(window.speechSynthesis){ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } }catch(e){} }
+}
+['touchend','click'].forEach(ev=>document.addEventListener(ev,unlockSound,true));
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&ac&&ac.state!=='running') ac.resume(); });
 function bowl(f,dur,g){
   const a=audio(); if(!a||P.vol<=0) return;
   const t=a.currentTime, out=a.createGain(); out.gain.value=g*P.vol; out.connect(a.destination);
