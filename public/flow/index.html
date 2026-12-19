@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Serenity Pond — the flow</title>
+<script>addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;});</script>
 <meta name="claude:search" content="A phone-sized prototype of a meditation app's whole flow: welcome screens, a map of watercolour ponds where only the first is open and the rest fade into mist, the pond with a sit length, a pond that sounds alive (a cricket, a pause, a frog, a pause), a voice-led eyes-closed sit under painted mist, a recorded temple bell, a lotus opening, red seals counting the days, and day-two notification and return. Side panel to jump days and adjust testing settings. An interactive app mock-up or clickable prototype.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
@@ -103,6 +104,13 @@ h1{font-size:15px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
 #sheet .opt.main{background:var(--ink);color:#FBF9F4;border-color:var(--ink);justify-content:center}
 #sheet .opt.quiet{border:0;background:none;color:var(--soft);justify-content:center}
 #sheet .opt:focus-visible{outline:2px solid var(--indigo)}
+#sheet ol b,#sheet .dotsb,#sheet .ic{text-indent:0}
+#sheet .aside{font-size:13px;margin:-6px 0 16px;color:var(--soft)}
+#sheet .aside .ic{width:15px;height:15px}
+#sheet .dotsb{display:inline-flex;align-items:center;justify-content:center;width:26px;height:20px;border-radius:10px;background:rgba(47,111,214,.1);color:#2F6FD6;font-weight:600;letter-spacing:1px;font-size:13px;vertical-align:1px;margin:0 2px}
+#sheet .point{position:absolute;right:24px;bottom:-4px;width:22px;height:26px;color:#2F6FD6;opacity:.85;animation:point 2.4s ease-in-out infinite}
+@keyframes point{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@media (prefers-reduced-motion:reduce){#sheet .point{animation:none}}
 #welcome,#mapui{position:absolute;inset:0;pointer-events:none;font-family:"Shippori Mincho",Georgia,serif;transition:opacity 1.2s ease}
 #wback{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity 1.6s ease;pointer-events:none}
 #wback.on{opacity:1}
@@ -227,6 +235,12 @@ body.phone .panel{padding:18px 16px 40px;width:auto}
     <button class="btn" id="showmap">Show the map</button>
     <button class="btn" id="restart">Start again from the welcome</button>
   </div>
+  <div class="card"><h2>Keep the pond close</h2>
+    <p class="note" style="margin-top:0">The install sheet as each kind of phone sees it.</p>
+    <div class="recrow"><button class="btn" data-keep="ios26">iPhone</button><button class="btn" data-keep="ios">Older iPhone</button><button class="btn" data-keep="ios-other">iPhone, Chrome</button></div>
+    <div class="recrow"><button class="btn" data-keep="android">Android</button><button class="btn" data-keep="android-menu">Android, menu</button><button class="btn" data-keep="inapp">Inside an app</button></div>
+    <p class="note">On a real phone it picks the right one by itself, and skips the sheet when the pond is already on the Home Screen.</p>
+  </div>
   <div class="card"><h2>Feel</h2>
     <div class="seg" id="feelseg"><button data-v="light" aria-pressed="true">Slow and light</button><button data-v="now" aria-pressed="false">As before</button></div>
     <div class="seg" id="temposeg" style="margin-top:8px" aria-label="Tempo"><button data-v="1" aria-pressed="false">1×</button><button data-v="1.5" aria-pressed="false">1.5×</button><button data-v="2" aria-pressed="true">2×</button><button data-v="2.5" aria-pressed="false">2.5×</button></div>
@@ -312,10 +326,51 @@ const STORE='serenity-flow';
 const FRESH={welcomed:false,filled:0,day:1,lastSit:0,min:5,when:null,keep:false,seen:false};
 let S={...FRESH};
 try{ S={...FRESH,...JSON.parse(localStorage.getItem(STORE)||'{}')}; }catch(e){}
-function save(){ try{ localStorage.setItem(STORE,JSON.stringify(S)); }catch(e){} where(); }
+function save(){ try{ localStorage.setItem(STORE,JSON.stringify(S)); }catch(e){} carry(); where(); }
+
+/* ---------- the Home Screen ----------
+   On iPhone the Home Screen app doesn't share storage with Safari (nor does a
+   browser inside another app share it with the real one), so the pond travels
+   in the address: ?pond=… on the page, and in the manifest's start_url. Only the
+   Home Screen copy (the one with a manifest) does this; the artifact is left alone. */
+const UA=navigator.userAgent;
+const IOS=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const ANDROID=/Android/i.test(UA);
+const INAPP=/FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|Line\/|Snapchat|musical_ly|Bytedance|TikTok|Twitter|Pinterest|MicroMessenger|GSA\/|; wv\)/i.test(UA);
+const SAFARI_V=+((UA.match(/Version\/(\d+)/)||[])[1]||0);
+const IOS_OTHER=/CriOS|FxiOS|EdgiOS|OPiOS/.test(UA);
+const standalone=()=>{ try{ return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true; }catch(e){ return false; } };
+const MANIFEST=document.querySelector('link[rel="manifest"]');
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+function carry(){
+  if(!MANIFEST||standalone()||!(IOS||INAPP)) return;
+  try{
+    const u=new URL(location.href); u.searchParams.set('pond',b64e(JSON.stringify(S)));
+    history.replaceState(history.state,'',u.href);
+    const abs=p=>new URL(p,location.href).href;
+    MANIFEST.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({
+      name:'Serenity Pond',short_name:'Serenity Pond',start_url:u.href,scope:abs('./'),
+      display:'standalone',orientation:'portrait',background_color:'#FBF9F4',theme_color:'#FBF9F4',
+      icons:[{src:abs('icon-192.png'),sizes:'192x192',type:'image/png'},{src:abs('icon-512.png'),sizes:'512x512',type:'image/png',purpose:'any'}]}));
+  }catch(e){}
+}
+let adopted=false;
+(function(){
+  let got=null;
+  try{ const p=new URLSearchParams(location.search).get('pond'); if(p) got=JSON.parse(b64d(p)); }catch(e){}
+  let taken=false; try{ taken=!!localStorage.getItem('sp-carried'); }catch(e){}
+  if(got&&typeof got==='object'&&!taken&&!S.welcomed&&!S.filled){
+    S={...FRESH,...got}; adopted=true;
+    try{ localStorage.setItem('sp-carried','1'); }catch(e){}
+  }
+  if(standalone()){ S.keep=true; S.installed=true; }
+  try{ localStorage.setItem(STORE,JSON.stringify(S)); }catch(e){}
+})();
+addEventListener('appinstalled',()=>{ S.keep=true; S.installed=true; save(); });
 const doneToday=()=>S.lastSit===S.day;
 function where(){
-  $('where').textContent=`Day ${S.day} · ${S.filled} of 9 open · today's sit ${doneToday()?'done':'not yet'} · ${S.min} min`;
+  $('where').textContent=`Day ${S.day} · ${S.filled} of 9 open · today's sit ${doneToday()?'done':'not yet'} · ${S.min} min${S.installed?' · on the Home Screen':''}`;
 }
 
 /* ---------- sprites ---------- */
@@ -818,18 +873,61 @@ function openWhen(){
   ()=>sheet.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ S.when=b.dataset.w; save(); closeSheet();
     later(()=>{ if(!S.keep) openKeep(); else settle(); },1000); }));
 }
-function openKeep(){
-  const at=WHEN[S.when], android=/Android/i.test(navigator.userAgent);
+function installKind(){
+  if(INAPP) return 'inapp';
+  if(ANDROID) return window.__bip?'android':'android-menu';
+  if(IOS) return IOS_OTHER?'ios-other':(SAFARI_V&&SAFARI_V<26?'ios':'ios26');
+  return 'ios26';
+}
+function openKeep(kind){
+  if(!kind&&standalone()){ S.keep=true; S.installed=true; save(); settle(); return; }
+  kind=kind||installKind();
+  const at=WHEN[S.when], why=`Add it to your Home Screen, and it can remind you ${at?'at '+at:'when the bud has risen'}.`;
   const SHARE='<svg class="ic" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 2v12M6 6l4-4 4 4M4 10H3v10h14V10h-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const ADD='<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 6.5v7M6.5 10h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const DOTS='<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="4" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="10" cy="16" r="1.6"/></svg>';
-  const steps=android
-    ? `<li><b>1</b>Tap the menu ${DOTS} at the top of Chrome</li><li><b>2</b>Choose <i>Add to Home screen</i></li><li><b>3</b>Tap <i>Add</i>, then open the pond from there</li>`
-    : `<li><b>1</b>Tap the Share button ${SHARE} in Safari's bar</li><li><b>2</b>Scroll down, choose <i>Add to Home Screen</i> ${ADD}</li><li><b>3</b>Tap <i>Add</i>, then open the pond from there</li>`;
-  openSheet(`<h3>Keep the pond close</h3><p>Add it to your Home Screen, and it can remind you ${at?'at '+at:'when the bud has risen'}.</p>
-    <ol>${steps}</ol>
-    <button class="opt main" data-k="1">I've added it</button><button class="opt quiet" data-k="0">Not now</button>`,
-  ()=>sheet.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ S.keep=true; save(); closeSheet(); later(settle,800); }));
+  const MORE='<span class="dotsb" aria-label="three dots">···</span>';
+  const POINT='<svg class="point" viewBox="0 0 22 26" aria-hidden="true"><path d="M11 2v20M3 15l8 8 8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const last='<li><b>3</b>Tap <i>Add</i>, then open the pond from there</li>';
+  const done=()=>{ S.keep=true; save(); closeSheet(); later(settle,800); };
+  const later2='<button class="opt quiet" data-k="0">Not now</button>';
+  const added=`<button class="opt main" data-k="1">I've added it</button>${later2}`;
+  let body;
+  if(kind==='inapp'){
+    body=`<p>This page opened inside another app, and that app can't put it on your Home Screen. Open it in ${ANDROID?'Chrome':'Safari'} first; your pond comes with it.</p>
+      <ol><li><b>1</b>Tap ${MORE} or the menu in this app's browser</li><li><b>2</b>Choose <i>Open in ${ANDROID?'Chrome':'Safari'}</i> (or <i>Open in browser</i>)</li></ol>
+      ${ANDROID?'<button class="opt main" data-x="chrome">Open in Chrome</button>':''}
+      <button class="opt${ANDROID?'':' main'}" data-x="copy">Copy the link</button>${later2}`;
+  }else if(kind==='android'){
+    body=`<p>${why}</p><button class="opt main" data-x="prompt">Add to Home Screen</button>${later2}`;
+  }else if(kind==='android-menu'){
+    body=`<p>${why}</p><ol><li><b>1</b>Tap the menu ${DOTS} at the top of Chrome</li><li><b>2</b>Choose <i>Add to Home screen</i> (or <i>Install app</i>)</li>${last}</ol>${added}`;
+  }else if(kind==='ios'){
+    body=`<p>${why}</p><ol><li><b>1</b>Tap the Share button ${SHARE} in Safari's bar</li><li><b>2</b>Scroll down, choose <i>Add to Home Screen</i> ${ADD}</li>${last}</ol>${added}`;
+  }else if(kind==='ios-other'){
+    body=`<p>${why}</p><ol><li><b>1</b>Tap the Share button ${SHARE} in your browser's address bar (or find <i>Share</i> in its menu)</li><li><b>2</b>Scroll down, choose <i>Add to Home Screen</i> ${ADD}</li>${last}</ol>${added}`;
+  }else{
+    body=`<p>${why}</p><ol><li><b>1</b>Tap ${MORE} next to the address bar, at the bottom</li><li><b>2</b>Tap <i>Share</i> ${SHARE}, scroll down, choose <i>Add to Home Screen</i> ${ADD}</li>${last}</ol>
+      <p class="aside">No ${MORE}? Tap the Share button ${SHARE} in Safari's bar instead.</p>${added}${POINT}`;
+  }
+  openSheet(`<h3>Keep the pond close</h3>${body}`,()=>{
+    sheet.querySelectorAll('[data-k]').forEach(b=>b.onclick=done);
+    sheet.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{
+      const x=b.dataset.x;
+      if(x==='prompt'){
+        const ev=window.__bip; if(!ev){ openKeep('android-menu'); return; }
+        window.__bip=null;
+        try{ ev.prompt(); const c=await ev.userChoice; if(c&&c.outcome==='accepted'){ S.installed=true; done(); } }catch(e){ openKeep('android-menu'); }
+      }else if(x==='chrome'){
+        const u=new URL(location.href);
+        location.href=`intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u.href)};end`;
+      }else if(x==='copy'){
+        let ok=false; try{ await navigator.clipboard.writeText(location.href); ok=true; }catch(e){}
+        if(!ok){ try{ const t=document.createElement('textarea'); t.value=location.href; document.body.appendChild(t); t.select(); ok=document.execCommand('copy'); t.remove(); }catch(e){} }
+        b.textContent=ok?`Copied. Paste it into ${ANDROID?'Chrome':'Safari'}`:location.href;
+      }
+    });
+  });
 }
 function settle(){ hideLine(); showCaption(); on('seals',true); }
 
@@ -1059,10 +1157,13 @@ $('next').onclick=nextDay;
 $('gap').onclick=gapDays;
 $('showmap').onclick=showMap;
 $('restart').onclick=()=>{ S={...FRESH}; save(); drawSeals(); startWelcome(); };
+document.querySelectorAll('[data-keep]').forEach(b=>b.onclick=()=>openKeep(b.dataset.keep));
 
 fit(); drawSeals(); where();
 if(!S.welcomed) startWelcome();
-else { paper.style.display='none'; setScene('app'); later(()=>{ showCaption(); on('seals',true); },500); }
+else { paper.style.display='none'; setScene('app'); later(()=>{ showCaption(); on('seals',true); },500);
+  if(adopted&&!S.keep&&!standalone()&&doneToday()) later(()=>openKeep(),2600); }
+carry();
 requestAnimationFrame(frame);
 }
 </script></body></html>
