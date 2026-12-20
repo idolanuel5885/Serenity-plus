@@ -125,6 +125,15 @@ h1{font-size:15px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
 .beat p.big{font-size:24px;line-height:1.75;letter-spacing:.04em;color:#1A1A18;font-weight:500}
 .beat .seal{display:inline-block;width:18px;height:18px;border-radius:3px;background:var(--seal);margin-top:26px;box-shadow:inset 0 0 0 3px rgba(255,235,225,.25)}
 .tapon{position:absolute;left:0;right:0;bottom:54px;text-align:center;font-size:14px;letter-spacing:.2em;color:rgba(26,26,24,.62)}
+#frogw{position:absolute;inset:0;background:#FCFCFC;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
+#frogw.on{opacity:1}
+#frogv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#FCFCFC}
+#frogw .fwn,#frogw .fwl,#frogw .fwh{position:absolute;left:0;right:0;text-align:center;font-family:"Shippori Mincho",Georgia,serif}
+#frogw .fwn{top:27%;font-size:15px;letter-spacing:.42em;padding-left:.42em;color:rgba(43,38,32,.7);opacity:0;transition:opacity 2.4s ease}
+#frogw .fwl{top:calc(27% + 36px);font-size:24px;letter-spacing:.06em;color:#2b2620;opacity:0;filter:blur(5px);transition:opacity 2.4s ease 1.2s,filter 2.6s ease 1.2s}
+#frogw.said .fwn{opacity:1}#frogw.said .fwl{opacity:.92;filter:blur(0)}
+#frogw .fwh{top:84%;font-size:14px;letter-spacing:.18em;color:rgba(43,38,32,.5);opacity:0;transition:opacity 1.8s ease}
+#frogw.hint .fwh{opacity:1}
 #mapui{opacity:0}
 #mapui.on{opacity:1}
 #mapui .nm{position:absolute;left:0;right:0;text-align:center;font-size:15px;letter-spacing:.3em;color:rgba(60,58,54,.5);
@@ -212,6 +221,7 @@ body.phone .panel{padding:18px 16px 40px;width:auto}
     <div class="beat" id="b2"><p class="big">Nine lotuses fill a pond.<br>Then the mist lifts<br>on the next one.</p></div>
     <div class="tapon">tap to continue</div>
   </div>
+  <div id="frogw"><video id="frogv" src="welcome-frog.mp4" poster="welcome-frog.jpg" muted playsinline preload="auto"></video><div class="fwn">SERENITY POND</div><div class="fwl">A lotus for every sit.</div><div class="fwh">tap the water</div></div>
   <div id="mapui">
     <div class="here" id="here"><b>the first pond</b><span>tap to enter</span></div>
     <div class="drag" id="draghint"></div>
@@ -815,7 +825,7 @@ function setPhase(p){ phase=p; phaseT=0; }
 function setScene(s){ scene=s; sceneT=0;
   const paperUp=['welcome','w2m','map','enter'].includes(s);
   if(paperUp){ paper.style.display='block'; paper.style.opacity=1; }
-  on('mapui', s==='map'); $('welcome').style.opacity=s==='welcome'?1:0; on('wback', s==='welcome'&&P.wbg==='pond'); $('welcome').classList.toggle('pondbg',P.wbg==='pond');
+  on('mapui', s==='map'); $('welcome').style.opacity=s==='welcome'?1:0; on('wback', false); on('frogw', s==='welcome'); $('welcome').classList.toggle('pondbg',P.wbg==='pond');
   on('lock', s==='lock'); on('air', s==='app');
   screenEl.style.touchAction=s==='map'?'none':'manipulation';
   if(s==='map'){ $('draghint').style.opacity=homeShown?1:0; }
@@ -954,14 +964,22 @@ function openKeep(kind){
 function settle(){ hideLine(); showCaption(); on('seals',true); }
 
 /* ---------- the welcome and the map ---------- */
-function startWelcome(){ clearAll(); setScene('welcome');
-  if(!light()){ beat=0; showBeat(); return; }
-  beat=-1; showBeat(); const wb=$('wbg'); wb.style.animation='none'; void wb.offsetWidth; wb.style.animation='';
-  later(chirp,700);           // all of these are stretched by the tempo
-  later(()=>{ beat=0; showBeat(); },1700);
-  later(()=>{ beat=-1; showBeat(); },5600);
-  later(()=>{ if(scene==='welcome') setScene('w2m'); },6800);
+/* the welcome is the frog (decided 20 Dec): white paper, an ink frog on its pad; the first tap makes it leap (and unlocks sound),
+   the plop lands with the splash, then the name and the line, then on to the map */
+let frogState='idle', frogLeft=0;
+function startWelcome(){ clearAll(); setScene('welcome'); beat=-1; showBeat(); clearTimeout(frogLeft);
+  const fw=$('frogw'), v=$('frogv'); fw.classList.remove('said','hint'); frogState='idle'; v.pause(); try{ v.currentTime=0; }catch(e){}
+  setTimeout(()=>{ if(scene==='welcome'&&frogState==='idle') fw.classList.add('hint'); },1500);
 }
+function frogTap(){ const fw=$('frogw'), v=$('frogv');
+  if(frogState==='idle'){ frogState='leap'; fw.classList.remove('hint'); v.play().catch(()=>{});
+    let plopped=false; const w=()=>{ if(scene!=='welcome'||frogState!=='leap') return;
+      if(!plopped&&v.currentTime>=2.0){ plopped=true; touch(0); } requestAnimationFrame(w); }; requestAnimationFrame(w); return; }
+  if(frogState==='said'&&sceneT>1500) frogDone();
+}
+function frogDone(){ if(scene!=='welcome'||frogState!=='said') return; frogState='gone'; clearTimeout(frogLeft); setScene('w2m'); }
+$('frogv').addEventListener('ended',()=>{ if(scene!=='welcome'||frogState!=='leap') return; frogState='said'; sceneT=0;
+  $('frogw').classList.add('said'); frogLeft=setTimeout(frogDone,6500); });
 function chirp(){ if(!ac||scene!=='welcome') return;
   clip(SND.crickets[0]).then(b=>{ if(b&&scene==='welcome') playAt(b,ac.currentTime+.05,-.25,ac.destination,lifeGain()); }); }
 function showBeat(){ ['b0','b1','b2'].forEach((id,i)=>on(id,i===beat)); }
@@ -1051,7 +1069,7 @@ function afterSit(){
 
 screenEl.addEventListener('pointerdown',e=>{
   const r=screenEl.getBoundingClientRect(), y=(e.clientY-r.top)/r.height*H;
-  if(scene==='welcome'){ nextBeat(); return; }
+  if(scene==='welcome'){ frogTap(); return; }
   if(scene==='map'){ mapDown(e); return; }
   if(scene!=='app') return;
   if(pick.classList.contains('on')){ closePick(); return; }
