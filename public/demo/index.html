@@ -20,6 +20,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 #wait{position:fixed;left:50%;top:60%;width:72px;height:22px;margin:-11px 0 0 -36px;border:1.5px solid #9cc4dd;border-radius:50%;animation:w 2.6s ease-out infinite} .ready #wait{display:none}
 @keyframes w{from{transform:scale(.3);opacity:0}25%{opacity:.9}to{transform:scale(1.5);opacity:0}}
 #lost{position:fixed;left:0;right:0;top:66%;text-align:center;font:15px Georgia,serif;color:#6b6b68;display:none}
+#wel{position:absolute;inset:0;background:#fcfcfc;transition:opacity 1.4s ease}#wel.off{opacity:0}
+#wv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fcfcfc}
+#wel .wn,#wel .wl,#wel .wh{position:absolute;left:0;right:0;text-align:center;font-family:"Shippori Mincho",Georgia,serif}
+#wel .wn{top:27%;font-size:15px;letter-spacing:.42em;padding-left:.42em;color:rgba(43,38,32,.7);opacity:0;transition:opacity 2.4s ease}
+#wel .wl{top:calc(27% + 36px);font-size:24px;letter-spacing:.06em;color:#2b2620;opacity:0;filter:blur(5px);transition:opacity 2.4s ease 1.2s,filter 2.6s ease 1.2s}
+#wel.said .wn{opacity:1}#wel.said .wl{opacity:.92;filter:blur(0)}
+#wel .wh{top:84%;font-size:14px;letter-spacing:.18em;color:rgba(43,38,32,.62);opacity:0;transition:opacity 1.8s ease}#wel.hint .wh{opacity:1}
 </style>
 </head>
 <body>
@@ -57,6 +64,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 <img data-r="iEyes" src="/demo/art/eyes.webp" alt="" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0">
 <img data-r="iPad" src="/demo/art/own.webp" alt="" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0">
 <img data-r="iReeds" src="/demo/art/reeds.webp" alt="" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0">
+<div id="wel"><video id="wv" src="/demo/art/welcome-frog.mp4" poster="/demo/art/welcome-frog.jpg" muted playsinline preload="auto"></video><div class="wn">SERENITY POND</div><div class="wl">A lotus for every sit.</div><div class="wh">tap the water</div></div>
 </div>
 <div id="wait" role="status" aria-label="Loading"></div><div id="lost">The pictures didn’t load. Please refresh the page.</div>
 <button id="tap" type="button" aria-label="Tap the water"></button>
@@ -198,7 +206,23 @@ renderVals() { return { ...this.r, tap: this.tap }; }
   addEventListener('resize', fit); fit();
   const pond = new Component({}), refs = pond.renderVals(); document.querySelectorAll('[data-r]').forEach(e => { refs[e.dataset.r].current = e; });
   const one = i => i.decode ? i.decode().catch(() => new Promise((ok, no) => { if (i.complete) return i.naturalWidth ? ok() : no(); i.onload = ok; i.onerror = no; })) : Promise.resolve();
-  Promise.all([...document.querySelectorAll('#stage img')].map(one)).then(() => { document.body.classList.add('ready'); pond.componentDidMount(); document.getElementById('tap').addEventListener('click', pond.tap); }, () => { document.getElementById('wait').style.display = 'none'; document.getElementById('lost').style.display = 'block'; });
+
+  // the welcome: a tap, the leap, the plop with the splash, the name, then the map
+  const wel = document.getElementById('wel'), v = document.getElementById('wv'); let st = 'idle', saidAt = 0, leave = 0;
+  const said = () => { if (st !== 'leap') return; st = 'said'; saidAt = performance.now(); wel.classList.add('said'); leave = setTimeout(done, 6500); };
+  const done = () => { if (st !== 'said') return; st = 'going'; clearTimeout(leave); assets.then(() => { st = 'gone'; pond.go('map'); wel.classList.add('off'); setTimeout(() => wel.remove(), 1600); }, () => {}); };
+  const leap = () => { st = 'leap'; wel.classList.remove('hint'); pond.wake(); v.play().catch(() => {}); let plop = false, last = -1, still = 0, prev = performance.now(); const t0 = prev;
+    const w = now => { if (st !== 'leap') return; const dt = now - prev; prev = now; if (!plop && v.currentTime >= 2) { plop = true; pond.play('drop', .8); }
+      // an iPhone may pause the clip when the sound starts: keep it going, and never leave the frog in the air
+      if (v.currentTime === last) { still += dt; if (Math.floor(still / 600) > Math.floor((still - dt) / 600)) v.play().catch(() => {}); } else { still = 0; last = v.currentTime; }
+      if (still > 2500 || now - t0 > 9000) { try { v.currentTime = Math.max(0, (v.duration || 4.06) - .05); } catch (e) {} v.pause(); said(); return; } requestAnimationFrame(w); }; requestAnimationFrame(w); };
+  v.addEventListener('ended', said);
+  const tap = () => { if (st === 'gone') pond.tap(); else if (st === 'idle') leap(); else if (st === 'leap' && v.paused) v.play().catch(() => {}); else if (st === 'said' && performance.now() - saidAt > 1500) done(); };
+
+  const assets = Promise.all([...document.querySelectorAll('#stage img')].map(one)), first = new Image(); first.src = v.poster;
+  assets.then(() => pond.componentDidMount(), () => { document.getElementById('wait').style.display = 'none'; document.getElementById('lost').style.display = 'block'; });
+  const open = () => { document.body.classList.add('ready'); document.getElementById('tap').addEventListener('click', tap); setTimeout(() => { if (st === 'idle') wel.classList.add('hint'); }, 1500); };
+  one(first).then(open, open);
 })();
 </script>
 </body>
