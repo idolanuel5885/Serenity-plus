@@ -483,8 +483,10 @@ function fit(){
   // On a phone, fill the width. If the screen is only a little shorter than the pond (the clock bar takes
   // its share), let the top slip off rather than shrinking everything and leaving paper at the sides.
   let k=1, ov=0;
-  if(phone){ const kw=innerWidth/W, kh=innerHeight/H;
-    if(kh<kw&&kh>=kw*.9){ k=kw; ov=Math.max(0,H*k-innerHeight); } else k=Math.min(kw,kh); }
+  // Home Screen app on iPhone: innerHeight leaves out the clock bar, yet the page is drawn under it, so use the whole screen
+  const vh=(phone&&IOS&&standalone())?Math.max(innerHeight,screen.height):innerHeight;
+  if(phone){ const kw=innerWidth/W, kh=vh/H;
+    if(kh<kw&&kh>=kw*.9){ k=kw; ov=Math.max(0,H*k-vh); } else k=Math.min(kw,kh); }
   screenEl.style.transform=(k===1&&!ov)?'':`translateY(${(-ov).toFixed(1)}px) scale(${k})`;
   const wrap=$('wrap'); wrap.style.width=(W*k)+'px'; wrap.style.height=(H*k-ov)+'px';
   wrap.style.margin=phone?'0 auto 28px':'';
@@ -974,13 +976,24 @@ function startWelcome(){ clearAll(); setScene('welcome'); beat=-1; showBeat(); c
 }
 function frogTap(){ const fw=$('frogw'), v=$('frogv');
   if(frogState==='idle'){ frogState='leap'; fw.classList.remove('hint'); v.play().catch(()=>{});
-    let plopped=false; const w=()=>{ if(scene!=='welcome'||frogState!=='leap') return;
-      if(!plopped&&v.currentTime>=2.0){ plopped=true; touch(0); } requestAnimationFrame(w); }; requestAnimationFrame(w); return; }
+    // the first tap also starts the sound, and an iPhone may pause the clip for it: keep it going, and never leave the frog in the air
+    let plopped=false, lastT=-1, still=0, prev=performance.now(); const t0=prev;
+    const w=now=>{ if(scene!=='welcome'||frogState!=='leap') return;
+      const dt=now-prev; prev=now;
+      if(!plopped&&v.currentTime>=2.0){ plopped=true; touch(0); }
+      if(v.currentTime===lastT){ still+=dt; if(Math.floor(still/600)>Math.floor((still-dt)/600)) v.play().catch(()=>{}); } else { still=0; lastT=v.currentTime; }
+      if(still>2500||now-t0>9000){ if(!plopped) touch(0); try{ v.currentTime=Math.max(0,(v.duration||4.06)-.05); }catch(e){} v.pause(); frogSaid(); return; }
+      requestAnimationFrame(w); };
+    requestAnimationFrame(w); return; }
+  if(frogState==='leap'&&v.paused){ v.play().catch(()=>{}); return; }
   if(frogState==='said'&&sceneT>1500) frogDone();
 }
 function frogDone(){ if(scene!=='welcome'||frogState!=='said') return; frogState='gone'; clearTimeout(frogLeft); setScene('w2m'); }
-$('frogv').addEventListener('ended',()=>{ if(scene!=='welcome'||frogState!=='leap') return; frogState='said'; sceneT=0;
-  $('frogw').classList.add('said'); frogLeft=setTimeout(frogDone,6500); });
+function frogSaid(){ if(scene!=='welcome'||frogState!=='leap') return; frogState='said'; sceneT=0;
+  $('frogw').classList.add('said'); frogLeft=setTimeout(frogDone,6500); }
+$('frogv').addEventListener('ended',frogSaid);
+$('frogv').addEventListener('pause',()=>{ const v=$('frogv'); if(scene==='welcome'&&frogState==='leap'&&!v.ended)
+  setTimeout(()=>{ if(frogState==='leap'&&v.paused&&!v.ended) v.play().catch(()=>{}); },80); });
 function chirp(){ if(!ac||scene!=='welcome') return;
   clip(SND.crickets[0]).then(b=>{ if(b&&scene==='welcome') playAt(b,ac.currentTime+.05,-.25,ac.destination,lifeGain()); }); }
 function showBeat(){ ['b0','b1','b2'].forEach((id,i)=>on(id,i===beat)); }
