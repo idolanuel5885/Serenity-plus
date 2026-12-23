@@ -11,6 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Pond demo">
 <link rel="apple-touch-icon" href="/flow/apple-touch-icon.png">
+<link rel="manifest" href="/demo/manifest.webmanifest">
+<script>addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;});</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&display=swap">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -27,23 +29,44 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 #wel .wl{top:calc(27% + 36px);font-size:24px;letter-spacing:.06em;color:#2b2620;opacity:0;filter:blur(5px);transition:opacity 2.4s ease 1.2s,filter 2.6s ease 1.2s}
 #wel.said .wn{opacity:1}#wel.said .wl{opacity:.92;filter:blur(0)}
 #wel .wh{top:84%;font-size:14px;letter-spacing:.18em;color:rgba(43,38,32,.62);opacity:0;transition:opacity 1.8s ease}#wel.hint .wh{opacity:1}
+#timer{position:absolute;left:0;right:0;top:66px;text-align:center;font-size:17px;letter-spacing:.22em;padding-left:.22em;color:#6b6b68;opacity:0;pointer-events:none;font-variant-numeric:tabular-nums}
+#lattice{position:absolute;inset:0;will-change:transform}
+#lattice img{position:absolute}
+#home{position:absolute;left:0;right:0;top:770px;text-align:center;font-size:14px;letter-spacing:.16em;color:#6b6b68;opacity:0;transition:opacity .6s ease;pointer-events:none}
+.sheeton #tap{pointer-events:none}
+#sheet{--ink:#2b2620;--soft:#6b6b68;--line:rgba(43,38,32,.18);--indigo:#2F6FD6;position:absolute;left:12px;right:12px;bottom:12px;padding:26px 22px 18px;border-radius:22px;background:rgba(251,249,244,.97);
+ box-shadow:0 8px 50px rgba(26,26,24,.07);transform:translateY(115%);transition:transform 1.3s cubic-bezier(.2,.8,.2,1);font-family:"Shippori Mincho",Georgia,serif;color:var(--ink);z-index:5}
+#sheet.on{transform:none}
+#sheet h3{font-weight:500;font-size:21px;margin:0 0 6px;letter-spacing:.02em}
+#sheet p{margin:0 0 16px;color:var(--soft);font-size:14.5px;line-height:1.6}
+#sheet ol{margin:0 0 16px;padding:0;list-style:none;font-size:15px;line-height:1.5}
+#sheet ol li{margin:0 0 10px;padding-left:34px;text-indent:-34px}
+#sheet ol i{font-style:normal;font-weight:500}
+#sheet .ic{width:18px;height:18px;color:#2F6FD6;fill:#2F6FD6;vertical-align:-3px;margin:0 2px}
+#sheet .ic path,#sheet .ic rect{fill:none}
+#sheet ol b{display:inline-block;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);text-align:center;line-height:22px;font-size:12px;margin-right:10px;font-weight:400}
+#sheet .opt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;margin:0 0 8px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#fff;font:400 16px "Shippori Mincho",Georgia,serif;color:var(--ink);cursor:pointer}
+#sheet .opt span{color:var(--soft);font-size:14px}
+#sheet .opt.main{background:var(--ink);color:#FBF9F4;border-color:var(--ink);justify-content:center}
+#sheet .opt.quiet{border:0;background:none;color:var(--soft);justify-content:center}
+#sheet .opt:focus-visible{outline:2px solid var(--indigo)}
+#sheet ol b,#sheet .dotsb,#sheet .ic{text-indent:0}
+#sheet .aside{font-size:13px;margin:-6px 0 16px;color:var(--soft)}
+#sheet .aside .ic{width:15px;height:15px}
+#sheet .dotsb{display:inline-flex;align-items:center;justify-content:center;width:26px;height:20px;border-radius:10px;background:rgba(47,111,214,.1);color:#2F6FD6;font-weight:600;letter-spacing:1px;font-size:13px;vertical-align:1px;margin:0 2px}
+#sheet .point{position:absolute;right:24px;bottom:-4px;width:22px;height:26px;color:#2F6FD6;opacity:.85}
+#sheet .point.l{right:auto;left:calc(29vw - 23px)}
 </style>
 </head>
 <body>
 <div id="stage" style="position: absolute; left: 0; top: 0; transform-origin: 0 0; width: 390px; height: 844px; overflow: hidden; background: #fcfcfc; font-family: 'Shippori Mincho', Georgia, serif">
 <div data-r="map" style="position: absolute; inset: 0">
-<img src="/demo/art/m4.webp" alt="" style="position: absolute; left:-155.6px;top:-192.4px;width:277.7px;height:195.3px;transform:scaleX(-1);opacity:0.55">
-<img src="/demo/art/m1.webp" alt="" style="position: absolute; left:261.8px;top:-209.4px;width:295.0px;height:226.5px;opacity:0.55">
-<img src="/demo/art/m3.webp" alt="" style="position: absolute; left:34.4px;top:36.9px;width:319.2px;height:193.1px;transform:scaleX(-1);opacity:0.69">
-<img src="/demo/art/m1.webp" alt="" style="position: absolute; left:-151.9px;top:270.9px;width:285.2px;height:219.0px;transform:scaleX(-1);opacity:0.77">
-<img src="/demo/art/m1.webp" alt="" style="position: absolute; left:267.2px;top:245.5px;width:304.9px;height:234.1px;transform:scaleX(-1);opacity:0.76">
-<img src="/demo/art/m4.webp" alt="" style="position: absolute; left:-150.4px;top:720.2px;width:307.4px;height:216.2px;opacity:0.78">
-<img src="/demo/art/m4.webp" alt="" style="position: absolute; left:270.5px;top:737.2px;width:254.7px;height:179.1px;transform:scaleX(-1);opacity:0.77">
-<img src="/demo/art/mcink.webp" alt="" style="position: absolute; left:12.0px;top:484.0px;width:330.0px;height:231.9px;transform:scaleX(-1)">
+<div id="lattice"></div>
 <div style="position: absolute; left:0;top:712px;width:390px;text-align:center;font-size:20px;color:#2e2e2c;letter-spacing:0.14em">the first pond</div>
 <div data-r="enter" style="opacity: 0">
 <div style="position: absolute; left:0;top:742px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.16em">tap to enter</div>
 </div>
+<div id="home">back to your pond</div>
 <div data-r="morrow" style="opacity: 0">
 <div style="position: absolute; left:0;top:742px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.16em">tap for the next day</div>
 </div>
@@ -54,6 +77,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 <div data-r="later" style="opacity: 0">
 <div style="position: absolute; left:0;top:776px;width:390px;text-align:center;font-size:15px;color:#6b6b68;letter-spacing:0.12em">The next bud rises tomorrow.</div>
 </div>
+<div id="timer" aria-live="off"></div>
+<div id="sheet" role="dialog" aria-modal="false"></div>
 <canvas data-r="c" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px"></canvas>
 <img data-r="iLand" src="/demo/art/land.webp" alt="" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0">
 <img data-r="iDive" src="/demo/art/dive.webp" alt="" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0">
@@ -104,6 +129,22 @@ const clamp = v => Math.max(0, Math.min(1, v)), soft = p => { p = clamp(p); retu
 const INK = [[0, 0, 907, 1091, 461.5, 1091.0, 4.831], [911, 0, 818, 1142, 479.5, 1142.0, 4.831], [1733, 0, 867, 1048, 471.0, 1048.0, 4.831], [2604, 0, 883, 1076, 479.5, 1076.0, 4.831], [3491, 0, 811, 1037, 461.5, 1037.0, 4.831]], INK_K = 1, INKV = [0, 3, 1, 4, 2, 1, 0, 2, 3];   // which lotus grows on which lily (fixed, so each flower keeps its face)
 // the ink bud rising and opening (Seedance clip, frames 15–192): each cell w×h, its top-left at clip (x0, y0)
 const RISE = {"S":2.5,"x0":188,"y0":348,"count":178,"cells":[[0,0,28,18,182,567],[30,0,47,32,173,553],[79,0,64,47,168,538],[145,0,77,61,164,524],[224,0,88,77,161,508],[314,0,189,101,69,484],[505,0,181,117,80,468],[688,0,186,133,79,452],[876,0,199,150,69,435],[1077,0,202,166,69,419],[1281,0,205,182,69,403],[1488,0,208,198,69,387],[1698,0,212,214,67,371],[1912,0,215,231,67,354],[2129,0,215,247,69,338],[2346,0,220,263,67,322],[2568,0,222,280,67,305],[2792,0,225,303,67,282],[3019,0,227,318,67,267],[3248,0,229,332,67,253],[3479,0,231,346,67,239],[3712,0,230,359,69,226],[0,361,232,371,69,214],[234,361,233,384,69,201],[469,361,236,396,67,189],[707,361,237,406,67,179],[946,361,238,417,67,168],[1186,361,239,427,67,158],[1427,361,240,436,66,149],[1669,361,242,449,66,136],[1913,361,242,456,66,129],[2157,361,243,464,66,121],[2402,361,243,470,66,115],[2647,361,244,476,66,109],[2893,361,244,481,66,104],[3139,361,245,485,66,100],[3386,361,247,489,64,96],[3635,361,246,493,66,92],[0,856,246,496,66,89],[248,856,246,499,66,86],[496,856,247,501,66,84],[745,856,247,504,66,81],[994,856,249,506,64,79],[1245,856,249,507,64,78],[1496,856,250,507,64,78],[1748,856,250,507,64,78],[2000,856,250,508,65,77],[2252,856,252,509,64,76],[2506,856,253,510,66,75],[2761,856,254,511,66,74],[3017,856,257,511,66,74],[3276,856,261,512,66,73],[3539,856,263,513,66,72],[3804,856,269,515,66,70],[0,1373,272,516,66,69],[274,1373,278,518,66,67],[554,1373,282,519,66,66],[838,1373,289,519,66,66],[1129,1373,297,519,66,66],[1428,1373,301,520,66,65],[1731,1373,314,523,61,62],[2047,1373,323,524,55,61],[2372,1373,342,526,44,59],[2716,1373,358,529,35,56],[3076,1373,366,530,32,55],[3444,1373,383,535,24,50],[0,1910,390,536,21,49],[392,1910,402,539,17,46],[796,1910,406,540,16,45],[1204,1910,412,543,16,42],[1618,1910,421,546,15,39],[2041,1910,424,548,16,37],[2467,1910,430,550,17,35],[2899,1910,434,551,17,34],[3335,1910,438,554,19,31],[0,2466,440,555,20,30],[442,2466,442,557,21,28],[886,2466,444,560,24,25],[1332,2466,446,561,23,24],[1780,2466,451,562,20,23],[2233,2466,454,563,19,22],[2689,2466,457,564,18,21],[3148,2466,460,565,17,20],[3610,2466,459,566,17,19],[0,3034,461,567,16,18],[463,3034,462,567,16,18],[927,3034,462,567,16,18],[1391,3034,461,568,16,17],[1854,3034,463,569,16,16],[2319,3034,462,569,16,16]]};
+const CLIPS = '/demo/art/clips/', SND = { crickets: ['cricket-phrase-1', 'cricket-phrase-2', 'cricket-phrase-3'], croaks: ['frog-croak-1', 'frog-croak-2'] };
+const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), ANDROID = /Android/i.test(UA), INAPP = /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|Line\/|Snapchat|musical_ly|Bytedance|TikTok|Twitter|Pinterest|MicroMessenger|GSA\/|; wv\)/i.test(UA), SAFARI_V = +((UA.match(/Version\/(\d+)/) || [])[1] || 0), IOS_OTHER = /CriOS|FxiOS|EdgiOS|OPiOS/.test(UA);
+const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+const installKind = () => INAPP ? 'inapp' : ANDROID ? (window.__bip ? 'android' : 'android-menu') : IOS ? (IOS_OTHER ? 'ios-other' : (!SAFARI_V || SAFARI_V >= 27 ? 'ios27' : SAFARI_V >= 26 ? 'ios26' : 'ios')) : 'ios27';
+const WHEN = { morning: '7:30', midday: '13:00', evening: '21:00' };
+/* the map: your pond in the middle of an endless 2·1·2 lattice of grey ponds, fainter with distance; drag it any way, it drifts on and slows */
+const PAN = { x: 0, y: 0, vx: 0, vy: 0, drag: null, glide: null, moved: 0 };
+function panStep(t) { const P = PAN; if (P.glide) { const q = Math.min(1, (t - P.glide.t0) / .7), e = q * q * (3 - 2 * q); P.x = P.glide.x * (1 - e); P.y = P.glide.y * (1 - e); if (q >= 1) P.glide = null; }
+  else if (!P.drag) { P.x += P.vx; P.y += P.vy; P.vx *= .93; P.vy *= .93; if (Math.abs(P.vx) < .05) P.vx = 0; if (Math.abs(P.vy) < .05) P.vy = 0; }
+  P.x = Math.max(-2600, Math.min(2600, P.x)); P.y = Math.max(-2600, Math.min(2600, P.y));
+  const L = document.getElementById('lattice'); if (L) L.style.transform = `translate(${P.x}px,${P.y}px)`; const far = Math.hypot(P.x, P.y) > 140, h = document.getElementById('home'); if (h) h.style.opacity = far ? 1 : 0; }
+function buildLattice() { const L = document.getElementById('lattice'); if (!L || L.childElementCount) return; const pics = ['/demo/art/m1.webp', '/demo/art/m3.webp', '/demo/art/m4.webp'], hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  let html = ''; for (let r = -13; r <= 13; r++) for (let c = -7; c <= 7; c++) { const x = 177 + c * 426 + (r & 1 ? 213 : 0), y = 600 + r * 232; if (r === 0 && c === 0) continue; const d = Math.hypot((x - 177) / 426, (y - 600) / 464); if (d > 7.2) continue;
+    const h1 = hash(r, c), h2 = hash(c + 9, r - 4), w = 250 + 70 * h2, pic = pics[Math.floor(h1 * 3)], hgt = w * (pic.includes('m4') ? .703 : pic.includes('m3') ? .605 : .768), o = Math.max(.16, .8 - .085 * d);
+    html += `<img src="${pic}" alt="" style="left:${(x - w / 2).toFixed(1)}px;top:${(y - hgt / 2).toFixed(1)}px;width:${w.toFixed(1)}px;height:${hgt.toFixed(1)}px;opacity:${o.toFixed(2)}${h2 > .5 ? ';transform:scaleX(-1)' : ''}">`; }
+  html += '<img src="/demo/art/mcink.webp" alt="" style="left:12px;top:484px;width:330px;height:231.9px;transform:scaleX(-1)">'; L.innerHTML = html; }
 const CX = 284.4, CY = 608.6, NEAR = { x: 196, y: 640, s: S9 };      // every drawing is measured from the middle of its lily
 const GROW = [[0, 32], [.7, 37], [1.5, 38], [3.2, 60], [3.9, 62], [6.1, 98], [7.1, 101], [8.5, 113], [9.7, 116], [12.7, 150], [15.2, 165]];
 class Component extends DCLogic {
@@ -113,17 +154,57 @@ el(n) { return this.r[n].current; }
 componentDidMount() { this.D = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); const c = this.el('c'); c.width = 390 * this.D; c.height = 844 * this.D;
   this.n = 0; this.go('map'); this.loadSound(); const step = () => { this.raf = requestAnimationFrame(step); this.frame(); }; step(); }
 componentWillUnmount() { cancelAnimationFrame(this.raf); if (this.ac) this.ac.close(); }
-go(phase) { this.phase = phase; this.at = this.now(); this.did = {}; this.tapAt = null; }
+go(phase) { this.phase = phase; this.at = this.now(); this.did = {}; this.tapAt = null;
+  // the pond's own sound: a cricket phrase, a pause, a croak, a pause, again; silent from the tap into the sit until the lotus is home
+  if (phase === 'enter' || phase === 'wait') this.life(true); else if (phase === 'come' || phase === 'map') this.life(false, phase === 'come' ? 2.2 : 1.2); else if (phase === 'home') setTimeout(() => { if (this.phase === 'home') this.life(true); }, 2500); }
+clipBuf(n) { this.bufs = this.bufs || {}; if (!this.bufs[n]) this.bufs[n] = fetch(CLIPS + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => this.ac.decodeAudioData(b, ok, no))).catch(() => { delete this.bufs[n]; return null; }); return this.bufs[n]; }
+life(on, fade) { const L = this.loop = this.loop || { on: false, src: [], k: 0, last: null }; if (!this.ac) return;
+  if (on) { if (L.on) return; L.on = true; if (!this.bus) { this.bus = this.ac.createGain(); this.bus.connect(this.ac.destination); } try { this.bus.gain.cancelScheduledValues(0); } catch (e) {} this.bus.gain.value = .62; clearTimeout(L.t); L.t = setTimeout(() => this.cycle(), 1500); return; }
+  if (!L.on) return; L.on = false; clearTimeout(L.t); const now = this.ac.currentTime, old = L.src; L.src = []; try { this.bus.gain.cancelScheduledValues(0); this.bus.gain.setValueAtTime(this.bus.gain.value, now); this.bus.gain.linearRampToValueAtTime(0, now + fade); } catch (e) {} old.forEach(x => { try { x.stop(now + fade); } catch (e) {} }); }
+cycle() { const L = this.loop; if (!L.on) return; const pool = SND.crickets.filter(x => x !== L.last), c = pool[Math.floor(Math.random() * pool.length)], k = SND.croaks[L.k++ % SND.croaks.length]; L.last = c;
+  Promise.all([this.clipBuf(c), this.clipBuf(k)]).then(([bc, bk]) => { if (!L.on) return; if (!bc || !bk) { L.t = setTimeout(() => this.cycle(), 4000); return; }
+    const play = (b, pan) => { if (this.ac.state !== 'running') this.ac.resume(); const x = this.ac.createBufferSource(); x.buffer = b; let n = x; if (this.ac.createStereoPanner) { const p = this.ac.createStereoPanner(); p.pan.value = pan; n.connect(p); n = p; } n.connect(this.bus); x.start(this.ac.currentTime + .03); L.src.push(x); x.onended = () => { L.src = L.src.filter(y => y !== x); }; };
+    play(bc, Math.random() * .6 - .45); L.t = setTimeout(() => { if (!L.on) return; play(bk, Math.random() * .5 + .1); L.t = setTimeout(() => this.cycle(), (bk.duration + 1 + Math.random()) * 1000); }, (bc.duration + 2) * 1000); }); }
 async loadSound() { try { this.raw = await (await fetch(SOUND)).json(); } catch (e) { this.raw = null; } }
 async wake() { try { const C = window.AudioContext || window.webkitAudioContext; this.ac = this.ac || new C(); this.ac.resume(); if (this.buf || !this.raw) return; this.buf = {};
   for (const k of ['drop', 'bell']) { const b = atob(this.raw[k]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); this.buf[k] = await this.ac.decodeAudioData(u.buffer); } } catch (e) {} }
 play(k, vol, rate) { try { const b = this.buf && this.buf[k]; if (!b) return; const s = this.ac.createBufferSource(), v = this.ac.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; v.gain.value = vol; s.connect(v); v.connect(this.ac.destination); s.start(); } catch (e) {} }
 once(k, f) { if (!this.did[k]) { this.did[k] = 1; f(); } }
-onTap() { this.wake(); const u = this.now() - this.at, p = this.phase; if (this.tapAt !== null) return;
+onTap() { this.wake(); const u = this.now() - this.at, p = this.phase; if (this.tapAt !== null || this.sheetOpen) return;
+  if (p === 'map' && Math.hypot(PAN.x, PAN.y) > 30) { PAN.glide = { x: PAN.x, y: PAN.y, t0: this.now() }; PAN.vx = PAN.vy = 0; return; }
   if (p === 'map' && u > .5) { if (this.n === 0) this.tapAt = this.now(); else this.go('wait'); }
   else if (p === 'wait' && u > .4) this.go('come');
   else if (p === 'sit' && this.ready) { this.ready = false; this.go('home'); }
-  else if (p === 'home' && this.settled) { this.settled = false; this.n = Math.min(8, this.n + 1); this.go('map'); } }
+  else if (p === 'home' && this.settled) { this.settled = false; const next = () => { this.n = Math.min(8, this.n + 1); this.go('map'); }; if (this.n === 0 && !this.askedWhen) { this.askedWhen = true; this.openWhen(next); } else next(); } }
+/* day one: when will you sit tomorrow, then keep the pond close (the steps for this phone) */
+openSheet(html, bind) { const el = document.getElementById('sheet'); el.innerHTML = html; bind(el); this.sheetOpen = true; document.body.classList.add('sheeton'); requestAnimationFrame(() => el.classList.add('on')); }
+closeSheet() { document.getElementById('sheet').classList.remove('on'); setTimeout(() => { this.sheetOpen = false; document.body.classList.remove('sheeton'); }, 400); }
+openWhen(next) { this.openSheet(`<h3>When will you sit tomorrow?</h3><p>Choosing a time makes it easier to keep.</p>
+    <button class="opt" data-w="morning">Morning <span>around 7:30</span></button><button class="opt" data-w="midday">Midday <span>around 13:00</span></button>
+    <button class="opt" data-w="evening">Evening <span>around 21:00</span></button><button class="opt quiet" data-w="later">I'll decide later</button>`,
+  el => el.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { this.when = b.dataset.w; try { localStorage.setItem('pond-demo-when', this.when); } catch (e) {} this.closeSheet(); setTimeout(() => standalone() ? next() : this.openKeep(next), 1000); })); }
+openKeep(next, kind) { kind = kind || installKind(); const at = WHEN[this.when], why = `Add it to your Home Screen, and it can remind you ${at ? 'at ' + at : 'when the bud has risen'}.`;
+  const SHARE = '<svg class="ic" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 2v12M6 6l4-4 4 4M4 10H3v10h14V10h-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ADD = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 6.5v7M6.5 10h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  const DOTS = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="4" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="10" cy="16" r="1.6"/></svg>';
+  const MORE = '<span class="dotsb" aria-label="three dots">···</span>';
+  const MENU = '<span class="dotsb" aria-label="the menu"><svg viewBox="0 0 16 12" width="14" height="11" aria-hidden="true"><path d="M1 1.5h14M1 6h10M1 10.5h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg></span>';
+  const POINT = '<svg class="point" viewBox="0 0 22 26" aria-hidden="true"><path d="M11 2v20M3 15l8 8 8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const last = '<li><b>3</b>Tap <i>Add</i>, then open the pond from there</li>', later2 = '<button class="opt quiet" data-k="0">Not now</button>', added = `<button class="opt main" data-k="1">I've added it</button>${later2}`;
+  let body;
+  if (kind === 'inapp') body = `<p>This page opened inside another app, and that app can't put it on your Home Screen. Open it in ${ANDROID ? 'Chrome' : 'Safari'} first.</p><ol><li><b>1</b>Tap ${MORE} or the menu in this app's browser</li><li><b>2</b>Choose <i>Open in ${ANDROID ? 'Chrome' : 'Safari'}</i> (or <i>Open in browser</i>)</li></ol>${ANDROID ? '<button class="opt main" data-x="chrome">Open in Chrome</button>' : ''}<button class="opt${ANDROID ? '' : ' main'}" data-x="copy">Copy the link</button>${later2}`;
+  else if (kind === 'android') body = `<p>${why}</p><button class="opt main" data-x="prompt">Add to Home Screen</button>${later2}`;
+  else if (kind === 'android-menu') body = `<p>${why}</p><ol><li><b>1</b>Tap the menu ${DOTS} at the top of Chrome</li><li><b>2</b>Choose <i>Add to Home screen</i> (or <i>Install app</i>)</li>${last}</ol>${added}`;
+  else if (kind === 'ios27') body = `<p>${why}</p><ol><li><b>1</b>Tap the menu ${MENU} at the left end of the address bar, at the bottom</li><li><b>2</b>Tap <i>Share</i> ${SHARE}, then <i>View More</i>, then <i>Add to Home Screen</i> ${ADD}</li>${last}</ol><p class="aside">Bar shrunk? Tap the address first. Share button ${SHARE} in Safari's bar? Tap that instead.</p>${added}${POINT.replace('class="point"', 'class="point l"')}`;
+  else if (kind === 'ios') body = `<p>${why}</p><ol><li><b>1</b>Tap the Share button ${SHARE} in Safari's bar</li><li><b>2</b>Scroll down, choose <i>Add to Home Screen</i> ${ADD}</li>${last}</ol>${added}`;
+  else if (kind === 'ios-other') body = `<p>${why}</p><ol><li><b>1</b>Tap the Share button ${SHARE} in your browser's address bar (or find <i>Share</i> in its menu)</li><li><b>2</b>Scroll down, choose <i>Add to Home Screen</i> ${ADD}</li>${last}</ol>${added}`;
+  else body = `<p>${why}</p><ol><li><b>1</b>Tap ${MORE} next to the address bar, at the bottom</li><li><b>2</b>Tap <i>Share</i> ${SHARE}, scroll down, choose <i>Add to Home Screen</i> ${ADD}</li>${last}</ol><p class="aside">No ${MORE}? Tap the Share button ${SHARE} in Safari's bar instead.</p>${added}${POINT}`;
+  const done = () => { this.closeSheet(); setTimeout(next, 800); };
+  this.openSheet(`<h3>Keep the pond close</h3>${body}`, el => { el.querySelectorAll('[data-k]').forEach(b => b.onclick = done);
+    el.querySelectorAll('[data-x]').forEach(b => b.onclick = async () => { const x = b.dataset.x;
+      if (x === 'prompt') { const ev = window.__bip; if (!ev) { this.openKeep(next, 'android-menu'); return; } window.__bip = null; try { ev.prompt(); const c = await ev.userChoice; if (c && c.outcome === 'accepted') done(); } catch (e) { this.openKeep(next, 'android-menu'); } }
+      else if (x === 'chrome') { const u = new URL(location.href); location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u.href)};end`; }
+      else if (x === 'copy') { let ok = false; try { await navigator.clipboard.writeText(location.href); ok = true; } catch (e) {} if (!ok) { try { const t = document.createElement('textarea'); t.value = location.href; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (e) {} } b.textContent = ok ? `Copied. Paste it into ${ANDROID ? 'Chrome' : 'Safari'}` : location.href; } }); }); }
 /* drawing */
 pick(L, n) { let i = 0; while (i < L.length - 1 && L[i + 1][0] <= n) i++; return L[i]; }
 clip(g, set, n, X, Y, s, a) { const f = this.pick(META[set], n), e = this.el({ land: 'iLand', dive: 'iDive', climb: 'iClimb', slip: 'iSlip' }[set]); if (!e.naturalWidth) return; g.globalAlpha = a === undefined ? 1 : a; g.drawImage(e, f[1], f[2], f[3], f[4], X + (f[5] - CX) * s, Y + (f[6] - CY) * s, f[7] * s, f[8] * s); g.globalAlpha = 1; }
@@ -155,7 +236,8 @@ pond(g, show, skip) { const e = this.el('iReeds'), r = clamp(show * 1.9 - .9); i
   for (let k = 8; k >= 0; k--) { if (k === skip) continue; const o = SLOT[k], a = soft(show * 1.9 - .9 * (1 - (o.d - .42) / .58)); this.pad(g, o.x, o.y, o.s, a * (.5 + .5 * o.d)); if (k < this.n && a > .01) { g.globalAlpha = a; this.ink(g, INKV[k], o.x, o.y, o.s, .8, 0, 1); g.globalAlpha = 1; } } }
 frame() { const t = this.now(), c = this.el('c'); if (!c) return; const u = t - this.at, p = this.phase, D = this.D, g = c.getContext('2d'); g.setTransform(D, 0, 0, D, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 390, 844); g.imageSmoothingQuality = 'high';
   this.el('map').style.visibility = p === 'map' ? 'visible' : 'hidden'; let cap = 0, later = 0;
-  if (p === 'map') this.atMap(g, u, t);
+  if (p === 'map') { panStep(this.now()); g.save(); g.translate(PAN.x, PAN.y); this.atMap(g, u, t); g.restore(); }
+  const TL = document.getElementById('timer'), sitN = this.props.sit ?? 5; if (p === 'sit' && u < 4 + sitN + 1.2) { const left = Math.max(0, 4 + sitN - u), sh = soft((u - 3.2) / .8) * (1 - soft((u - 4 - sitN) / 1)); TL.textContent = Math.floor(Math.ceil(left) / 60) + ':' + String(Math.ceil(left) % 60).padStart(2, '0'); TL.style.opacity = sh.toFixed(3); } else TL.style.opacity = 0;
   if (p === 'enter') cap = this.enter(g, u);
   if (p === 'wait') { cap = clamp(u / 1.2); const o = SLOT[this.home()]; if (u > 2) idle(g, u - 2, this.props.every ?? 12, this.props.strength ?? 1); lift(g, PADS); this.pond(g, 1, -1); this.frog(g, o.x, o.y, o.s, { lid: this.blink(u % 5.5, 3.2) }); }
   if (p === 'come') { cap = 1 - clamp(u / .4); this.come(g, u); }
@@ -228,8 +310,16 @@ renderVals() { return { ...this.r, tap: this.tap }; }
       if (v.currentTime === last) { still += dt; if (Math.floor(still / 600) > Math.floor((still - dt) / 600)) v.play().catch(() => {}); } else { still = 0; last = v.currentTime; }
       if (still > 2500 || now - t0 > 9000) { try { v.currentTime = Math.max(0, (v.duration || 4.06) - .05); } catch (e) {} v.pause(); said(); return; } requestAnimationFrame(w); }; requestAnimationFrame(w); };
   v.addEventListener('ended', said);
-  const tap = () => { if (st === 'gone') pond.tap(); else if (st === 'idle') leap(); else if (st === 'leap' && v.paused) v.play().catch(() => {}); else if (st === 'said' && performance.now() - saidAt > 1500) done(); };
+  const tap = () => { if (PAN.moved >= 8) { PAN.moved = 0; return; } if (st === 'gone') pond.tap(); else if (st === 'idle') leap(); else if (st === 'leap' && v.paused) v.play().catch(() => {}); else if (st === 'said' && performance.now() - saidAt > 1500) done(); };
 
+  buildLattice();
+  // drag the map: the stage is scaled, so moves are measured in its own pixels; a drag is never a tap
+  const tapEl = document.getElementById('tap'), scaleK = () => stage.getBoundingClientRect().width / 390;
+  tapEl.addEventListener('pointerdown', e => { if (st !== 'gone' || pond.phase !== 'map' || pond.tapAt !== null) return; PAN.glide = null; PAN.vx = PAN.vy = 0; PAN.drag = { x0: e.clientX, y0: e.clientY, px: PAN.x, py: PAN.y, lx: e.clientX, ly: e.clientY, lt: performance.now() }; PAN.moved = 0; try { tapEl.setPointerCapture(e.pointerId); } catch (x) {} });
+  tapEl.addEventListener('pointermove', e => { const D = PAN.drag; if (!D) return; const k = scaleK(), dx = (e.clientX - D.x0) / k, dy = (e.clientY - D.y0) / k; PAN.moved = Math.max(PAN.moved, Math.hypot(dx, dy)); PAN.x = D.px + dx; PAN.y = D.py + dy;
+    const now = performance.now(), dt = Math.max(8, now - D.lt); PAN.vx = (e.clientX - D.lx) / k / dt * 16; PAN.vy = (e.clientY - D.ly) / k / dt * 16; D.lx = e.clientX; D.ly = e.clientY; D.lt = now; });
+  const up = () => { const D = PAN.drag; PAN.drag = null; if (D && performance.now() - D.lt > 120) PAN.vx = PAN.vy = 0; if (PAN.moved < 8) PAN.vx = PAN.vy = 0; };
+  tapEl.addEventListener('pointerup', up); tapEl.addEventListener('pointercancel', up);
   const assets = Promise.all([...document.querySelectorAll('#stage img')].map(one)), first = new Image(); first.src = v.poster;
   assets.then(() => pond.componentDidMount(), () => { document.getElementById('wait').style.display = 'none'; document.getElementById('lost').style.display = 'block'; });
   const open = () => { document.body.classList.add('ready'); document.getElementById('tap').addEventListener('click', tap); setTimeout(() => { if (st === 'idle') wel.classList.add('hint'); }, 1500); };
