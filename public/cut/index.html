@@ -42,15 +42,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 <body>
 <div id="stage" style="position: absolute; left: 0; top: 0; transform-origin: 0 0; width: 390px; height: 844px; overflow: hidden; background: #fcfcfc; font-family: 'Shippori Mincho', Georgia, serif">
 <div data-r="map" style="position: absolute; inset: 0">
-<div id="lattice"></div>
-<div style="position: absolute; left:0;top:712px;width:390px;text-align:center;font-size:20px;color:#2e2e2c;letter-spacing:0.14em">the first pond</div>
+<div id="lattice"></div><div id="names"><div style="position: absolute; left:0;top:654px;width:390px;text-align:center;font-size:20px;color:#2e2e2c;letter-spacing:0.14em">the first pond</div>
 <div data-r="enter" style="opacity: 0">
-<div style="position: absolute; left:0;top:742px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.16em">tap to enter</div>
+<div style="position: absolute; left:0;top:684px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.16em">tap to enter</div>
+</div>
+<div data-r="morrow" style="opacity: 0">
+<div style="position: absolute; left:0;top:684px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.16em">tap for the next day</div>
+</div>
 </div>
 <div id="home">back to your pond</div>
-<div data-r="morrow" style="opacity: 0">
-<div style="position: absolute; left:0;top:742px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.16em">tap for the next day</div>
-</div>
 </div>
 <div data-r="cap" style="opacity: 0">
 <div style="position: absolute; left:0;top:776px;width:390px;text-align:center;font-size:15px;color:#6b6b68;letter-spacing:0.12em">tap to meditate · 5 min</div>
@@ -117,25 +117,25 @@ const PAN = { x: 0, y: 0, vx: 0, vy: 0, drag: null, glide: null, moved: 0 };
 function panStep(t) { const P = PAN; if (P.glide) { const q = Math.min(1, (t - P.glide.t0) / .7), e = q * q * (3 - 2 * q); P.x = P.glide.x * (1 - e); P.y = P.glide.y * (1 - e); if (q >= 1) P.glide = null; }
   else if (!P.drag) { P.x += P.vx; P.y += P.vy; P.vx *= .93; P.vy *= .93; if (Math.abs(P.vx) < .05) P.vx = 0; if (Math.abs(P.vy) < .05) P.vy = 0; }
   P.x = Math.max(-2600, Math.min(2600, P.x)); P.y = Math.max(-2600, Math.min(2600, P.y));
-  const L = document.getElementById('lattice'); if (L) L.style.transform = `translate(${P.x}px,${P.y}px)`; const far = Math.hypot(P.x, P.y) > 140, h = document.getElementById('home'); if (h) h.style.opacity = far ? 1 : 0; }
-function buildLattice() { const L = document.getElementById('lattice'); if (!L || L.childElementCount) return; const pics = ['/cut/art/m1.webp', '/cut/art/m3.webp', '/cut/art/m4.webp'], hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
-  let html = ''; for (let r = -13; r <= 13; r++) for (let c = -7; c <= 7; c++) { const x = 177 + c * 426 + (r & 1 ? 213 : 0), y = 600 + r * 232; if (r === 0 && c === 0) continue; const d = Math.hypot((x - 177) / 426, (y - 600) / 464); if (d > 7.2) continue;
-    const h1 = hash(r, c), h2 = hash(c + 9, r - 4), w = 250 + 70 * h2, pic = pics[Math.floor(h1 * 3)], hgt = w * (pic.includes('m4') ? .703 : pic.includes('m3') ? .605 : .768), o = Math.max(.16, .8 - .085 * d);
-    html += `<img src="${pic}" alt="" style="left:${(x - w / 2).toFixed(1)}px;top:${(y - hgt / 2).toFixed(1)}px;width:${w.toFixed(1)}px;height:${hgt.toFixed(1)}px;opacity:${o.toFixed(2)}${h2 > .5 ? ';transform:scaleX(-1)' : ''}">`; }
-  html += '<img id="mine" src="/cut/art/mcink.webp" alt="" style="left:12px;top:484px;width:330px;height:231.9px;transform:scaleX(-1);transform-origin:165px 82px">'; L.innerHTML = html; }
+  const L = document.getElementById('lattice'); if (L) L.style.transform = `translate(${P.x}px,${P.y}px)`; const far = Math.abs(P.x) > 300 || P.y > 170 || P.y < -500, h = document.getElementById('home'); if (h) h.style.opacity = far ? 1 : 0; }
+function buildLattice() { const L = document.getElementById('lattice'); if (!L || L.childElementCount) return; const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); }, R = [0.3908,0.3447,0.3932,0.4092];
+  let html = ''; for (let r = -13; r <= 13; r++) for (let c = -7; c <= 7; c++) { const x = 196 + c * 426 + (r & 1 ? 213 : 0), y = 560 + r * 232; if (r === 0 && c === 0) continue; const d = Math.hypot((x - 196) / 426, (y - 560) / 464); if (d > 7.2) continue;
+    const h1 = hash(r, c), h2 = hash(c + 9, r - 4), i = Math.floor(h1 * 4), w = 262 + 50 * h2, h = w * R[i], o = Math.max(.12, .42 - .05 * d);
+    html += `<img src="${'/cut/art/q' + i + '.webp'}" alt="" style="left:${(x - w / 2).toFixed(1)}px;top:${(y - h * .6).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;opacity:${o.toFixed(2)};filter:grayscale(1)${h2 > .5 ? ';transform:scaleX(-1)' : ''}">`; }
+  html += '<img id="mine" src="/cut/art/q2.webp" alt="" style="left:8px;top:444.5px;width:374px;height:173.5px;transform-origin:188px 127.5px">'; const N = document.getElementById('names'); L.innerHTML = html; L.appendChild(N); }
 /* ---- the rough cut. Rules: no zoom, no fade, no superimpose. Every shot starts on a cut, in the middle of a movement ---- */
-const CX = 284.4, CY = 608.6, NEAR = { x: 196, y: 640, s: .889 }, LOTUS = 1.12, WATER = [208, 581];
+const CX = 284.4, CY = 608.6, NEAR = { x: 196, y: 640, s: .889 }, LOTUS = .8;
 const GROW = [[0, 32], [.7, 37], [1.5, 38], [3.2, 60], [3.9, 62], [6.1, 98], [7.1, 101], [8.5, 113], [9.7, 116], [12.7, 150], [15.2, 165]];
-// where each lotus stands in the small painted pond, and how big: near ones bigger
-const SPOT = [[206, 560, .25], [250, 561, .25], [124, 544, .22], [304, 549, .22], [190, 533, .19], [158, 523, .17], [264, 541, .19], [178, 513, .15], [236, 519, .15]];
+// the pond on the map is the same pond from far away: the same nine lilies in the same places, only small. One rule sets every size, so the proportions hold
+const FAR = SLOT.map(o => ({ x: 200 + (o.x - 196) * 1.02, y: 536 + (o.y - 160) * .122, s: .108 + .077 * (o.y - 160) / 491, d: o.d }));
 const GREENS = (new URLSearchParams(location.search).get('green') || [Math.floor(Math.random() * 4), 4 + Math.floor(Math.random() * 5)].join()).split(',').map(Number);
-const DAYS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const LEAVES = FAR.map(o => [o.x, o.y, 144 * o.s, 34 * o.s]), DAYS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 const persp = y => .216 + (y - 160) * .000598, REACH = 56, HEAVE = 54;   // the climb: the wide shot leaves at REACH, the close one picks it up two frames earlier
 // a closed path between the lilies and under them, and a small one on the map
 const spline = P => { const n = P.length, out = [], cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t); let L = 0;
   for (let i = 0; i < n; i++) for (let j = 0; j < 40; j++) { const q = [0, 1].map(k => cr(P[(i + n - 1) % n][k], P[i][k], P[(i + 1) % n][k], P[(i + 2) % n][k], j / 40)); if (out.length) L += Math.hypot(q[0] - out[out.length - 1][0], q[1] - out[out.length - 1][1]); out.push([q[0], q[1], L]); }
   const e = out[out.length - 1]; L += Math.hypot(P[0][0] - e[0], P[0][1] - e[1]); out.push([P[0][0], P[0][1], L]); return { L, at(s) { s = ((s % L) + L) % L; let a = 0, b = out.length - 1; while (b - a > 1) { const m = (a + b) >> 1; out[m][2] <= s ? a = m : b = m; } const p = out[a], q = out[b], f = (s - p[2]) / Math.max(1e-6, q[2] - p[2]); return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; } }; };
-const POOL = spline([[214, 712], [334, 700], [352, 600], [250, 556], [212, 470], [150, 545], [44, 580], [62, 700]]), BASIN = spline([[222, 594], [248, 583], [226, 570], [200, 581]]);
+const POOL = spline([[214, 712], [334, 700], [352, 600], [250, 556], [212, 470], [150, 545], [44, 580], [62, 700]]), BASIN = spline([[212, 594], [256, 587], [216, 576], [176, 585]]);
 const curve = (a, b, c, d) => { const N = 90, out = [a.concat(0)]; let L = 0; for (let i = 1; i <= N; i++) { const m = i / N, o = 1 - m, q = [0, 1].map(k => o * o * o * a[k] + 3 * o * o * m * b[k] + 3 * o * m * m * c[k] + m * m * m * d[k]); L += Math.hypot(q[0] - out[i - 1][0], q[1] - out[i - 1][1]); out.push(q.concat(L)); } return { L, at(s) { s = Math.max(0, Math.min(L, s)); let i = 0; while (i < N - 1 && out[i + 1][2] < s) i++; const p = out[i], q = out[i + 1], f = (s - p[2]) / Math.max(1e-6, q[2] - p[2]); return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; } }; };
 const aim = (P, s) => { const a = P.at(s - 2), b = P.at(s + 2); return Math.atan2(b[1] - a[1], b[0] - a[0]); };
 // one stroke: gather the legs, kick, glide. how far along it the frog is
@@ -199,16 +199,15 @@ frame() { const t = this.now(), c = this.el('c'); if (!c) return; if (this.auto 
     this.el('map').style.visibility = p === 'map' ? 'visible' : 'hidden'; document.getElementById('card').style.visibility = p === 'card' ? 'visible' : 'hidden'; this.say('cap', p === 'swim' || p === 'wait'); this.say('later', false); document.getElementById('timer').style.opacity = 0;
     this[p](g, t - this.at, t); if (this.phase === p && this.at === a) break; } }      // a cut inside this frame: draw the new shot at once
 /* 2 · the map. The frog swims in the small pond. A tap presses that pond like a button; as it comes back, cut */
-map(g, u, t) { panStep(t); const v = this.tapAt === null ? -1 : t - this.tapAt, first = this.n === 0, k = v < 0 || !first ? 1 : v < .13 ? 1 - .075 * soft(v / .13) : .925 + .075 * soft((v - .13) / .2), px = 177, py = 566;
-  const mine = document.getElementById('mine'); if (mine) mine.style.transform = `scale(${-k},${k})`; this.say('enter', first); this.say('morrow', !first);
+map(g, u, t) { panStep(t); const v = this.tapAt === null ? -1 : t - this.tapAt, first = this.n === 0, k = v < 0 || !first ? 1 : v < .13 ? 1 - .075 * soft(v / .13) : .925 + .075 * soft((v - .13) / .2), px = 196, py = 572;
+  const mine = document.getElementById('mine'); if (mine) mine.style.transform = `scale(${k})`; this.say('enter', first); this.say('morrow', !first);
   g.save(); g.translate(PAN.x + px, PAN.y + py); g.scale(k, k); g.translate(-px, -py);
-  if (first) { const T = 1.7, x = u / T + .56, D2 = 34, s = stroke(x) * D2; ring(g, 222, 588, u + (this.o.ring ?? .55), .34, 3, 2.2, 4.5); this.wake2(g, BASIN, x, D2, T, 1.5, .13); this.dive(g, BASIN, s, .23, x, 3); if (v >= 0) { this.once('press', () => this.play('drop', .55, 1.1)); ring(g, ...BASIN.at(s), v, .4, 5, 2.4, 3); }
-    if (v > .33) { g.restore(); const h = aim(BASIN, s); let best = 0, b = 1e9; for (let q = 0; q < POOL.L; q += 6) { const P = POOL.at(q), a = Math.abs(Math.atan2(Math.sin(aim(POOL, q) - h), Math.cos(aim(POOL, q) - h))), w = a * 130 + Math.hypot(P[0] - 200, P[1] - 640) * .9; if (w < b) { b = w; best = q; } } this.go('swim', { from: best, x: x % 1 }); return; } }
-  else { const z = SPOT[Math.min(8, this.n)], full = this.n > 8; if (this.o.ring !== undefined) ring(g, z[0], z[1] + 2, u + this.o.ring, .42, 5, 2.4, 4.5);
-    [...SPOT.keys()].filter(i => i < this.n || (i === this.n && !full)).sort((a, b) => SPOT[a][1] - SPOT[b][1]).forEach(i => { const p = SPOT[i]; if (i < this.n) this.ink(g, INKV[i], p[0], p[1], p[2], 1, i === this.n - 1 ? this.sway(u, 7) : 0, 1); else this.frog(g, p[0], p[1], p[2] * .8, { lid: this.blink(u % 5, 2.4) }); });
-    if (full) this.dive(g, BASIN, stroke(u / 1.7) * 34, .23, u / 1.7, 3);
+  if (first) { const T = 1.7, x = u / T + .56, D2 = 34, s = stroke(x) * D2; ring(g, 216, 594, u + (this.o.ring ?? .55), .3, 3, 2.2, 4.5); this.wake2(g, BASIN, x, D2, T, 1.5, .11); lift(g, LEAVES); this.dive(g, BASIN, s, .185, x, 3); this.far(g, 0, u); if (v >= 0) { this.once('press', () => this.play('drop', .55, 1.1)); ring(g, ...BASIN.at(s), v, .4, 5, 2.4, 3); }
+    if (v > .33) { g.restore(); const h = aim(BASIN, s); let best = 0, b = 1e9; for (let q = 0; q < POOL.L; q += 6) { const P = POOL.at(q), a = Math.abs(Math.atan2(Math.sin(aim(POOL, q) - h), Math.cos(aim(POOL, q) - h))), w = a * 130 + Math.hypot(P[0] - 210, P[1] - 660) * .9; if (w < b) { b = w; best = q; } } this.go('swim', { from: best, x: x % 1 }); return; } }
+  else { const full = this.n > 8, z = FAR[Math.min(8, this.n)]; if (this.o.ring !== undefined) ring(g, z.x, z.y + 2, u + this.o.ring, .3, 5, 2.4, 4.5); lift(g, LEAVES); if (full) this.dive(g, BASIN, stroke(u / 1.7) * 34, .185, u / 1.7, 3); this.far(g, this.n, u);
     if (v >= 0) { g.restore(); full ? location.reload() : this.go('card'); return; } }
   g.restore(); }
+far(g, n, u) { for (let k = 8; k >= 0; k--) { const o = FAR[k]; this.leaf(g, k, o.x, o.y, o.s, .6 + .4 * o.d); if (k < n) this.ink(g, INKV[k], o.x, o.y, o.s, LOTUS, k === n - 1 ? this.sway(u, 7) : 0, 1); if (n && k === n) this.frog(g, o.x, o.y, o.s, { lid: this.blink(u % 5, 2.4) }); } }
 /* between days: a plain white card, only in this cut */
 card(g, u) { document.getElementById('card').textContent = 'day ' + DAYS[Math.min(8, this.n)]; if (u > 1.3) this.go('wait'); }
 /* 3–4 · day one: the same swim, nearer; under the lilies and between them. A tap: it turns to the first lily and starts to climb. Cut on the leg coming up */
