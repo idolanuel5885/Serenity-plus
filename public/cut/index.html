@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Serenity Pond — rough cut</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fcfcfc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pond cut">
+<link rel="apple-touch-icon" href="/flow/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&display=swap">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#stage{visibility:hidden} .ready #stage{visibility:visible}
+#stage.soft{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 364px,transparent);mask-image:linear-gradient(90deg,transparent,#000 26px,#000 364px,transparent)}
+#tap{position:fixed;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation} #tap:focus{outline:none} #tap:focus-visible{outline:2px solid #7fb2d3;outline-offset:-6px}
+#wait{position:fixed;left:50%;top:60%;width:72px;height:22px;margin:-11px 0 0 -36px;border:1.5px solid #9cc4dd;border-radius:50%;animation:w 2.6s ease-out infinite} .ready #wait{display:none}
+@keyframes w{from{transform:scale(.3);opacity:0}25%{opacity:.9}to{transform:scale(1.5);opacity:0}}
+#lost{position:fixed;left:0;right:0;top:66%;text-align:center;font:15px Georgia,serif;color:#6b6b68;display:none}
+#wel{position:absolute;inset:0;background:#fcfcfc;}
+#wv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fcfcfc}
+#wel .wn,#wel .wl,#wel .wh{position:absolute;left:0;right:0;text-align:center;font-family:"Shippori Mincho",Georgia,serif}
+#wel .wn{top:27%;font-size:15px;letter-spacing:.42em;padding-left:.42em;color:rgba(43,38,32,.7);opacity:0;transition:opacity 2.4s ease}
+#wel .wl{top:calc(27% + 36px);font-size:24px;letter-spacing:.06em;color:#2b2620;opacity:0;filter:blur(5px);transition:opacity 2.4s ease 1.2s,filter 2.6s ease 1.2s}
+#wel.said .wn{opacity:1}#wel.said .wl{opacity:.92;filter:blur(0)}
+#wel .wh{top:84%;font-size:14px;letter-spacing:.18em;color:rgba(43,38,32,.62);opacity:0;transition:opacity 1.8s ease}#wel.hint .wh{opacity:1}
+#timer{position:absolute;left:0;right:0;top:66px;text-align:center;font-size:17px;letter-spacing:.22em;padding-left:.22em;color:#6b6b68;opacity:0;pointer-events:none;font-variant-numeric:tabular-nums}
+#lattice{position:absolute;inset:0;will-change:transform}
+#lattice img{position:absolute}
+#home{position:absolute;left:0;right:0;top:770px;text-align:center;font-size:14px;letter-spacing:.16em;color:#6b6b68;opacity:0;pointer-events:none}
+#rw{position:absolute;inset:0;width:390px;height:844px}
+#card{position:absolute;left:0;right:0;top:400px;text-align:center;font-size:20px;letter-spacing:.2em;color:#2e2e2c;visibility:hidden}
+#cb{position:fixed;right:max(6px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top));min-width:64px;height:44px;border:0;background:none;color:#6b6b68;font:500 14px system-ui,sans-serif;cursor:pointer}
+#cm{position:fixed;right:10px;top:54px;width:min(300px,calc(100vw - 20px));padding:8px;border-radius:16px;background:#fff;box-shadow:0 6px 40px rgba(26,26,24,.14);font:15px/1.35 system-ui,sans-serif;color:#2b2620}
+#cm[hidden]{display:none}#cm button{display:flex;gap:12px;width:100%;min-height:44px;align-items:center;padding:6px 12px;border:0;border-radius:10px;background:none;font:inherit;color:inherit;text-align:right;cursor:pointer}
+#cm button:hover{background:#f1f5f8}#cm b{font-weight:600;color:#2f6f96;min-width:58px;white-space:nowrap}#cb:focus-visible,#cm button:focus-visible{outline:2px solid #2f6f96}
+</style>
+</head>
+<body>
+<div id="stage" style="position: absolute; left: 0; top: 0; transform-origin: 0 0; width: 390px; height: 844px; overflow: hidden; background: #fcfcfc; font-family: 'Shippori Mincho', Georgia, serif">
+<div data-r="map" style="position: absolute; inset: 0">
+<div id="lattice"></div>
+<div style="position: absolute; left:0;top:712px;width:390px;text-align:center;font-size:20px;color:#2e2e2c;letter-spacing:0.14em">the first pond</div>
+<div data-r="enter" style="opacity: 0">
+<div style="position: absolute; left:0;top:742px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.16em">tap to enter</div>
+</div>
+<div id="home">back to your pond</div>
+<div data-r="morrow" style="opacity: 0">
+<div style="position: absolute; left:0;top:742px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.16em">tap for the next day</div>
+</div>
+</div>
+<div data-r="cap" style="opacity: 0">
+<div style="position: absolute; left:0;top:776px;width:390px;text-align:center;font-size:15px;color:#6b6b68;letter-spacing:0.12em">tap to meditate · 5 min</div>
+</div>
+<div data-r="later" style="opacity: 0">
+<div style="position: absolute; left:0;top:776px;width:390px;text-align:center;font-size:15px;color:#6b6b68;letter-spacing:0.12em">The next bud rises tomorrow.</div>
+</div>
+<div id="timer" aria-live="off"></div>
+<div id="card"></div>
+<canvas data-r="c" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px"></canvas>
+<img data-r="iDive" src="/cut/art/dive.webp" alt="" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0">
+<img data-r="iInk" src="/cut/art/lotusink.webp" alt="" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0">
+<img data-r="iRise" src="/cut/art/lotusrise_ink.webp" alt="" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0">
+<img data-r="iClimb" src="/cut/art/climb.webp" alt="" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0">
+<img data-r="iFrog" src="/cut/art/frog.webp" alt="" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0">
+<img data-r="iEyes" src="/cut/art/eyes.webp" alt="" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0">
+<img data-r="iPad" src="/cut/art/own.webp" alt="" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0">
+<img data-r="iReeds" src="/cut/art/reeds.webp" alt="" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0">
+<img data-r="iGreenA" src="/cut/art/gA.webp" alt="" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0">
+<img data-r="iGreenB" src="/cut/art/gB.webp" alt="" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0">
+<div id="wel"><video id="wv" src="/cut/art/welcome-frog.mp4" poster="/cut/art/welcome-frog.jpg" muted playsinline preload="auto"></video><canvas id="rw" width="780" height="1688" aria-hidden="true"></canvas><div class="wn">SERENITY POND</div><div class="wl">A lotus for every sit.</div><div class="wh">tap the water</div></div>
+</div>
+<div id="wait" role="status" aria-label="Loading"></div><div id="lost">The pictures didn’t load. Please refresh the page.</div>
+<button id="tap" type="button" aria-label="Tap the water"></button>
+<button id="cb" type="button" lang="he" aria-expanded="false" aria-controls="cm">קאטים</button>
+<div id="cm" dir="rtl" lang="he" hidden><button type="button" data-k="a"><b>1 ל־2</b><span>מהוולקאם למפה</span></button><button type="button" data-k="b"><b>2 ל־3</b><span>האגם נלחץ, ונכנסים</span></button><button type="button" data-k="c"><b>4 ל־5</b><span>על הטיפוס</span></button><button type="button" data-k="d"><b>יום 2+</b><span>על הנשימה</span></button><button type="button" data-k="e"><b>9 ל־10</b><span>על הצלילה, כל פעם מעלה אחר</span></button><button type="button" data-k="f"><b>10 ל־11</b><span>על האדווה</span></button></div>
+<script>
+class DCLogic { constructor(p) { this.props = p || {}; } }
+// one soft ring on still water: three broken brush lines and a breath of blue where it began
+function begin(c) { const g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 390, 844); return g; }
+function ring(g, x, y, age, scale, seed, amt, life) {
+  life = life || 11; const p = age / life; if (p <= 0 || p >= 1) return;
+  const lead = (8 + 235 * (1 - Math.pow(1 - p, 1.7))) * scale, show = Math.min(1, p / .05) * Math.pow(1 - p, 1.25) * amt;
+  const wash = Math.max(0, 1 - p * 2.6) * Math.min(1, p / .04) * .34 * amt;
+  if (wash > 0) { g.save(); g.translate(x, y); g.scale(1, .3); const r = Math.max(6, lead * .62), q = g.createRadialGradient(0, 0, 0, 0, 0, r);
+    q.addColorStop(0, `rgba(120,178,214,${wash})`); q.addColorStop(1, 'rgba(120,178,214,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore(); }
+  for (let k = 0; k < 3; k++) {
+    const r = lead - k * (20 + 16 * p) * Math.sqrt(scale); if (r < 5) continue;
+    const n = 160, s = seed * 9.1 + k * 2.3, o = show * (.72 - .17 * k), base = (scale > 1.2 ? 2 : scale < 1 ? 1.1 : 1.5); if (o < .01) continue;
+    // each line is one brush pass: it swells, thins and lifts off the paper where the brush ran dry
+    const wide = a => { const dry = Math.sin(a * 2 - s * .6 + Math.sin(a + s)); return Math.max(0, dry + .62) * (.75 + .45 * Math.sin(a * 3 - s * 1.7)) * base; };
+    const at = (a, off) => { const R = r * (1 + .012 * Math.sin(a * 3 + s)) + off; return [x + Math.cos(a) * R, y + Math.sin(a) * (r * (1 + .012 * Math.sin(a * 3 + s)) * .3 + off * .75)]; };
+    g.fillStyle = `rgba(${112 + 20 * k},${168 + 12 * k},${204 + 8 * k},${o.toFixed(3)})`; g.beginPath();
+    let run = [], first = 0; while (first < n && wide(first / n * 6.2832) > 0) first++;
+    const flush = () => { if (run.length > 2) { run.forEach((a, i) => { const q = at(a, wide(a) / 2); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); for (let i = run.length - 1; i >= 0; i--) { const q = at(run[i], -wide(run[i]) / 2); g.lineTo(q[0], q[1]); } g.closePath(); } run = []; };
+    for (let i = 0; i <= n; i++) { const a = (first + i) / n * 6.2832; if (wide(a) > 0) run.push(a); else flush(); }
+    flush(); g.fill();
+  }
+}
+const DROPS = [[262, 566], [92, 446], [288, 262], [212, 716], [66, 268], [330, 420]];
+function idle(g, t, every, amt) { for (let n = Math.max(0, Math.floor(t / every) - 1); n <= t / every; n++) { const d = DROPS[n % DROPS.length]; ring(g, d[0], d[1], t - n * every - .6, 1, n + 1, amt); } }
+// the water passes under the lilies: clear it where each pad lies, softly at the rim
+function lift(g, pads) { g.globalCompositeOperation = 'destination-out'; for (const [x, y, rx, ry] of pads) { g.save(); g.translate(x, y); g.scale(1, ry / rx); const q = g.createRadialGradient(0, 0, rx * .8, 0, 0, rx); q.addColorStop(0, '#000'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, rx, 0, 7); g.fill(); g.restore(); } g.globalCompositeOperation = 'source-over'; }
+const META = {"climb":[[1,2997,1581,171,178,239,633,171,178],[2,548,1768,169,176,237,629,169,176],[3,1282,1768,177,175,236,626,177,175],[4,2397,1768,173,174,236,622,173,174],[5,3557,1768,169,171,235,619,169,171],[6,3884,1768,164,170,235,617,164,170],[7,0,1947,161,169,234,615,161,169],[8,163,1947,158,169,233,613,158,169],[9,478,1947,155,168,233,612,155,168],[10,323,1947,153,169,233,611,153,169],[11,3728,1768,154,171,232,610,154,171],[12,3066,1768,155,173,232,610,155,173],[13,2572,1768,158,174,232,610,158,174],[14,1461,1768,161,175,232,610,161,175],[15,719,1768,164,176,232,610,164,176],[16,2590,1581,171,179,231,610,171,179],[17,1586,1581,176,182,231,610,176,182],[18,3904,1389,181,185,230,609,181,185],[19,3858,1156,188,190,228,607,188,190],[20,1946,1156,201,205,224,601,201,205],[21,1358,1156,208,215,222,596,208,215],[22,0,1156,216,231,219,588,216,231],[23,0,890,235,264,203,571,235,264],[24,2716,0,242,289,191,549,242,289],[25,1908,0,243,311,183,526,243,311],[26,1170,0,237,322,180,511,237,322],[27,464,0,231,335,170,489,231,335],[28,0,0,230,339,164,479,230,339],[29,232,0,230,339,159,473,230,339],[30,697,0,231,335,153,467,231,335],[31,930,0,238,327,139,460,238,327],[32,1409,0,242,321,134,459,242,321],[33,1653,0,253,316,128,459,253,316],[34,2153,0,273,305,118,462,273,305],[35,2428,0,286,297,112,466,286,297],[36,2960,0,297,289,107,471,297,289],[37,3259,0,306,282,102,477,306,282],[38,2301,620,328,265,91,494,328,265],[39,1485,890,340,255,86,504,340,255],[40,2593,890,349,244,81,516,349,244],[41,3706,890,358,232,77,529,358,232],[42,978,1156,378,219,69,551,378,219],[43,218,1156,387,228,65,549,387,228],[44,2944,890,396,238,60,546,396,238],[45,1827,890,407,251,55,544,407,251],[46,1068,890,415,260,51,541,415,260],[47,1390,620,424,266,47,539,424,266],[48,2268,341,432,271,44,536,432,271],[49,457,341,446,276,37,532,446,276],[50,3567,0,451,277,33,530,451,277],[51,0,341,455,277,29,527,455,277],[52,905,341,461,274,23,525,461,274],[53,1368,341,464,273,20,524,464,273],[54,3034,341,468,270,16,523,468,270],[55,3504,341,471,268,13,523,471,268],[56,0,620,477,268,7,522,477,268],[57,908,620,480,267,4,522,480,267],[58,1816,620,483,266,1,522,483,266],[59,2631,620,484,265,0,522,484,265],[60,3117,620,406,265,0,521,406,265],[61,237,890,411,264,0,521,411,264],[62,650,890,416,263,0,521,416,263],[63,479,620,427,268,0,511,427,268],[64,1834,341,432,273,0,500,432,273],[65,2702,341,330,271,106,494,330,271],[66,3525,620,340,265,102,488,340,265],[67,2236,890,355,248,96,480,355,248],[68,3342,890,362,238,93,479,362,238],[69,607,1156,369,228,90,479,369,228],[70,1568,1156,376,213,87,481,376,213],[71,2149,1156,392,195,80,489,392,195],[72,3456,1156,400,191,76,495,400,191],[73,2646,1389,407,186,73,501,407,186],[74,2172,1581,416,180,68,509,416,180],[75,1164,1581,420,183,64,508,420,183],[76,0,1581,423,185,61,507,423,185],[77,892,1389,426,187,58,507,426,187],[78,1320,1389,432,187,52,509,432,187],[79,3055,1389,435,186,49,511,435,186],[80,452,1389,438,188,46,511,438,188],[81,1754,1389,441,187,43,513,441,187],[82,2197,1389,447,187,37,512,447,187],[83,0,1389,450,190,34,510,450,190],[84,2543,1156,453,193,31,506,453,193],[85,2998,1156,456,192,28,507,456,192],[86,3170,1581,462,178,22,519,462,178],[87,635,1947,465,167,19,507,465,167],[88,885,1768,395,176,18,499,395,176],[89,1764,1581,406,181,12,496,406,181],[90,3492,1389,410,186,11,492,410,186],[91,425,1581,417,185,7,494,417,185],[92,844,1581,318,184,109,496,318,184],[93,1624,1768,432,175,0,507,432,175],[94,1102,1947,313,167,122,516,313,167],[95,1417,1947,318,167,119,517,318,167],[96,1737,1947,323,167,116,518,323,167],[97,3223,1768,332,172,111,515,332,172],[98,2732,1768,332,174,108,514,332,174],[99,2058,1768,337,175,105,514,337,175],[100,0,1768,311,177,102,514,311,177],[101,3634,1581,312,178,102,514,312,178],[102,313,1768,233,177,106,514,233,177],[103,2763,1581,232,179,107,514,232,179],[104,2062,1947,163,123,176,514,163,123],[105,2227,1947,163,123,176,514,163,123],[106,2392,1947,163,123,176,514,163,123],[107,2557,1947,163,123,176,514,163,123],[108,2722,1947,163,123,176,514,163,123],[109,2887,1947,163,123,176,514,163,123],[110,3052,1947,163,123,176,514,163,123],[111,3217,1947,163,123,176,514,163,123],[112,3382,1947,163,123,176,514,163,123],[113,3547,1947,163,123,176,514,163,123],[114,3712,1947,163,123,176,514,163,123],[115,3877,1947,163,123,176,514,163,123],[116,0,2118,163,123,176,514,163,123],[117,165,2118,163,123,176,514,163,123],[118,330,2118,163,123,176,514,163,123],[119,495,2118,163,123,176,514,163,123],[120,660,2118,163,123,176,514,163,123]],"dive":[[20,1243,1063,261,197,176,513,163,123],[21,1506,1063,261,197,176,513,163,123],[22,608,1063,256,203,178,509,160,127],[23,787,839,250,214,186,500,156,134],[24,1842,487,219,290,203,453,137,181],[25,3698,0,208,363,205,407,130,227],[26,0,0,202,485,196,323,126,303],[27,476,0,246,464,173,281,154,290],[28,1022,0,285,443,162,258,178,277],[29,2224,0,339,403,153,231,212,252],[30,2943,0,357,379,152,222,223,237],[31,0,487,379,350,151,216,237,219],[32,995,487,406,310,151,211,254,194],[33,2971,487,437,245,154,209,273,153],[34,340,839,445,221,156,209,278,138],[35,1992,1063,451,192,158,210,282,120],[36,0,1271,458,163,161,217,286,102],[37,3397,1063,462,170,161,218,289,106],[38,3444,839,464,206,161,206,290,129],[39,3410,487,462,237,162,199,289,148],[40,2513,487,456,258,163,196,285,161],[41,2063,487,448,286,164,193,280,179],[42,1403,487,437,310,165,188,273,194],[43,381,487,418,349,167,188,261,218],[44,3302,0,394,378,169,192,246,236],[45,2565,0,376,400,169,201,235,250],[46,1876,0,346,424,173,219,216,265],[47,1309,0,320,438,175,241,200,274],[48,724,0,296,453,178,262,185,283],[49,204,0,270,466,178,290,169,291],[50,1631,0,243,435,180,329,152,272],[51,801,487,192,334,196,387,120,209],[52,1109,1063,132,199,195,444,110,166],[53,667,1271,166,148,187,487,138,123],[54,3861,1063,188,170,178,469,157,142],[55,2817,1063,206,184,172,458,172,153],[56,1769,1063,221,193,166,450,184,161],[57,866,1063,241,203,158,442,201,169],[58,0,1063,252,206,154,437,210,172],[59,2836,839,264,211,149,433,220,176],[60,1039,839,272,214,146,430,227,178],[61,1313,839,283,214,142,429,236,178],[62,2219,839,295,212,137,428,246,177],[63,1598,839,304,214,134,428,253,178],[64,1904,839,313,214,130,429,261,178],[65,2516,839,318,212,128,430,265,177],[66,0,839,338,222,120,435,282,185],[67,3102,839,340,209,120,435,283,174],[68,254,1063,352,204,115,440,293,170],[69,2445,1063,370,188,108,454,308,157],[70,3025,1063,370,176,108,453,308,147],[71,1233,1271,379,144,105,480,316,120],[72,2225,1271,239,126,129,497,199,105],[73,2684,1271,245,115,127,506,204,96],[74,2931,1271,210,104,127,516,175,87],[75,2466,1271,216,116,125,507,180,97],[76,2019,1271,204,127,136,499,170,106],[77,1808,1271,209,132,134,495,174,110],[78,1614,1271,192,140,150,489,160,117],[79,1035,1271,196,145,148,486,163,121],[80,835,1271,198,148,147,484,165,123],[81,460,1271,205,152,144,481,171,127]]};
+const SOUND = '/cut/art/snd.json', PADS = [[137.1, 650.2, 73.6, 17.3], [288.9, 625.5, 71.5, 16.8], [118.3, 490.8, 59.9, 14.1], [312.5, 484.5, 59.3, 13.9], [179.6, 401.2, 52.1, 12.2], [76.5, 345.9, 47.4, 11.1], [245.1, 315.8, 44.8, 10.5], [114.8, 211.7, 35.8, 8.4], [281.4, 158.8, 31.2, 7.3]], SLOT = [{"x": 137.1, "y": 651.2, "d": 1.002, "s": 0.5099}, {"x": 288.9, "y": 626.5, "d": 0.973, "s": 0.4951}, {"x": 118.3, "y": 491.8, "d": 0.815, "s": 0.4147}, {"x": 312.5, "y": 485.5, "d": 0.807, "s": 0.4109}, {"x": 179.6, "y": 402.2, "d": 0.709, "s": 0.3611}, {"x": 76.5, "y": 346.9, "d": 0.645, "s": 0.3281}, {"x": 245.1, "y": 316.8, "d": 0.609, "s": 0.3101}, {"x": 114.8, "y": 212.7, "d": 0.487, "s": 0.2479}, {"x": 281.4, "y": 159.8, "d": 0.425, "s": 0.2163}];
+const NAMES = ['map','enter','morrow','cap','later','c','iDive','iInk','iRise','iClimb','iFrog','iEyes','iPad','iReeds','iGreenA','iGreenB'];
+const clamp = v => Math.max(0, Math.min(1, v)), soft = p => { p = clamp(p); return p * p * (3 - 2 * p); }, mix = (a, b, p) => a + (b - a) * p;
+// five ink lotuses, one sheet: [sheet x, y, w, h, stem foot x, y in the crop, sheet px per clip px]
+const INK = [[0, 0, 907, 1091, 461.5, 1091.0, 4.831], [911, 0, 818, 1142, 479.5, 1142.0, 4.831], [1733, 0, 867, 1048, 471.0, 1048.0, 4.831], [2604, 0, 883, 1076, 479.5, 1076.0, 4.831], [3491, 0, 811, 1037, 461.5, 1037.0, 4.831]], INK_K = 1, INKV = [0, 3, 1, 4, 2, 1, 0, 2, 3];   // which lotus grows on which lily (fixed, so each flower keeps its face)
+// the ink bud rising and opening (Seedance clip, frames 15–192): each cell w×h, its top-left at clip (x0, y0)
+const RISE = {"S":2.5,"x0":188,"y0":348,"count":178,"cells":[[0,0,28,18,182,567],[30,0,47,32,173,553],[79,0,64,47,168,538],[145,0,77,61,164,524],[224,0,88,77,161,508],[314,0,189,101,69,484],[505,0,181,117,80,468],[688,0,186,133,79,452],[876,0,199,150,69,435],[1077,0,202,166,69,419],[1281,0,205,182,69,403],[1488,0,208,198,69,387],[1698,0,212,214,67,371],[1912,0,215,231,67,354],[2129,0,215,247,69,338],[2346,0,220,263,67,322],[2568,0,222,280,67,305],[2792,0,225,303,67,282],[3019,0,227,318,67,267],[3248,0,229,332,67,253],[3479,0,231,346,67,239],[3712,0,230,359,69,226],[0,361,232,371,69,214],[234,361,233,384,69,201],[469,361,236,396,67,189],[707,361,237,406,67,179],[946,361,238,417,67,168],[1186,361,239,427,67,158],[1427,361,240,436,66,149],[1669,361,242,449,66,136],[1913,361,242,456,66,129],[2157,361,243,464,66,121],[2402,361,243,470,66,115],[2647,361,244,476,66,109],[2893,361,244,481,66,104],[3139,361,245,485,66,100],[3386,361,247,489,64,96],[3635,361,246,493,66,92],[0,856,246,496,66,89],[248,856,246,499,66,86],[496,856,247,501,66,84],[745,856,247,504,66,81],[994,856,249,506,64,79],[1245,856,249,507,64,78],[1496,856,250,507,64,78],[1748,856,250,507,64,78],[2000,856,250,508,65,77],[2252,856,252,509,64,76],[2506,856,253,510,66,75],[2761,856,254,511,66,74],[3017,856,257,511,66,74],[3276,856,261,512,66,73],[3539,856,263,513,66,72],[3804,856,269,515,66,70],[0,1373,272,516,66,69],[274,1373,278,518,66,67],[554,1373,282,519,66,66],[838,1373,289,519,66,66],[1129,1373,297,519,66,66],[1428,1373,301,520,66,65],[1731,1373,314,523,61,62],[2047,1373,323,524,55,61],[2372,1373,342,526,44,59],[2716,1373,358,529,35,56],[3076,1373,366,530,32,55],[3444,1373,383,535,24,50],[0,1910,390,536,21,49],[392,1910,402,539,17,46],[796,1910,406,540,16,45],[1204,1910,412,543,16,42],[1618,1910,421,546,15,39],[2041,1910,424,548,16,37],[2467,1910,430,550,17,35],[2899,1910,434,551,17,34],[3335,1910,438,554,19,31],[0,2466,440,555,20,30],[442,2466,442,557,21,28],[886,2466,444,560,24,25],[1332,2466,446,561,23,24],[1780,2466,451,562,20,23],[2233,2466,454,563,19,22],[2689,2466,457,564,18,21],[3148,2466,460,565,17,20],[3610,2466,459,566,17,19],[0,3034,461,567,16,18],[463,3034,462,567,16,18],[927,3034,462,567,16,18],[1391,3034,461,568,16,17],[1854,3034,463,569,16,16],[2319,3034,462,569,16,16]]};
+const CLIPS = '/cut/art/clips/', SND = { crickets: ['cricket-phrase-1', 'cricket-phrase-2', 'cricket-phrase-3'], croaks: ['frog-croak-1', 'frog-croak-2'] };
+const PAN = { x: 0, y: 0, vx: 0, vy: 0, drag: null, glide: null, moved: 0 };
+function panStep(t) { const P = PAN; if (P.glide) { const q = Math.min(1, (t - P.glide.t0) / .7), e = q * q * (3 - 2 * q); P.x = P.glide.x * (1 - e); P.y = P.glide.y * (1 - e); if (q >= 1) P.glide = null; }
+  else if (!P.drag) { P.x += P.vx; P.y += P.vy; P.vx *= .93; P.vy *= .93; if (Math.abs(P.vx) < .05) P.vx = 0; if (Math.abs(P.vy) < .05) P.vy = 0; }
+  P.x = Math.max(-2600, Math.min(2600, P.x)); P.y = Math.max(-2600, Math.min(2600, P.y));
+  const L = document.getElementById('lattice'); if (L) L.style.transform = `translate(${P.x}px,${P.y}px)`; const far = Math.hypot(P.x, P.y) > 140, h = document.getElementById('home'); if (h) h.style.opacity = far ? 1 : 0; }
+function buildLattice() { const L = document.getElementById('lattice'); if (!L || L.childElementCount) return; const pics = ['/cut/art/m1.webp', '/cut/art/m3.webp', '/cut/art/m4.webp'], hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  let html = ''; for (let r = -13; r <= 13; r++) for (let c = -7; c <= 7; c++) { const x = 177 + c * 426 + (r & 1 ? 213 : 0), y = 600 + r * 232; if (r === 0 && c === 0) continue; const d = Math.hypot((x - 177) / 426, (y - 600) / 464); if (d > 7.2) continue;
+    const h1 = hash(r, c), h2 = hash(c + 9, r - 4), w = 250 + 70 * h2, pic = pics[Math.floor(h1 * 3)], hgt = w * (pic.includes('m4') ? .703 : pic.includes('m3') ? .605 : .768), o = Math.max(.16, .8 - .085 * d);
+    html += `<img src="${pic}" alt="" style="left:${(x - w / 2).toFixed(1)}px;top:${(y - hgt / 2).toFixed(1)}px;width:${w.toFixed(1)}px;height:${hgt.toFixed(1)}px;opacity:${o.toFixed(2)}${h2 > .5 ? ';transform:scaleX(-1)' : ''}">`; }
+  html += '<img id="mine" src="/cut/art/mcink.webp" alt="" style="left:12px;top:484px;width:330px;height:231.9px;transform:scaleX(-1);transform-origin:165px 82px">'; L.innerHTML = html; }
+/* ---- the rough cut. Rules: no zoom, no fade, no superimpose. Every shot starts on a cut, in the middle of a movement ---- */
+const CX = 284.4, CY = 608.6, NEAR = { x: 196, y: 640, s: .889 }, LOTUS = 1.12, WATER = [208, 581];
+const GROW = [[0, 32], [.7, 37], [1.5, 38], [3.2, 60], [3.9, 62], [6.1, 98], [7.1, 101], [8.5, 113], [9.7, 116], [12.7, 150], [15.2, 165]];
+// where each lotus stands in the small painted pond, and how big: near ones bigger
+const SPOT = [[206, 560, .25], [250, 561, .25], [124, 544, .22], [304, 549, .22], [190, 533, .19], [158, 523, .17], [264, 541, .19], [178, 513, .15], [236, 519, .15]];
+const GREENS = (new URLSearchParams(location.search).get('green') || [Math.floor(Math.random() * 4), 4 + Math.floor(Math.random() * 5)].join()).split(',').map(Number);
+const DAYS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const persp = y => .216 + (y - 160) * .000598, REACH = 56, HEAVE = 54;   // the climb: the wide shot leaves at REACH, the close one picks it up two frames earlier
+// a closed path between the lilies and under them, and a small one on the map
+const spline = P => { const n = P.length, out = [], cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t); let L = 0;
+  for (let i = 0; i < n; i++) for (let j = 0; j < 40; j++) { const q = [0, 1].map(k => cr(P[(i + n - 1) % n][k], P[i][k], P[(i + 1) % n][k], P[(i + 2) % n][k], j / 40)); if (out.length) L += Math.hypot(q[0] - out[out.length - 1][0], q[1] - out[out.length - 1][1]); out.push([q[0], q[1], L]); }
+  const e = out[out.length - 1]; L += Math.hypot(P[0][0] - e[0], P[0][1] - e[1]); out.push([P[0][0], P[0][1], L]); return { L, at(s) { s = ((s % L) + L) % L; let a = 0, b = out.length - 1; while (b - a > 1) { const m = (a + b) >> 1; out[m][2] <= s ? a = m : b = m; } const p = out[a], q = out[b], f = (s - p[2]) / Math.max(1e-6, q[2] - p[2]); return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; } }; };
+const POOL = spline([[214, 712], [334, 700], [352, 600], [250, 556], [212, 470], [150, 545], [44, 580], [62, 700]]), BASIN = spline([[222, 594], [248, 583], [226, 570], [200, 581]]);
+const curve = (a, b, c, d) => { const N = 90, out = [a.concat(0)]; let L = 0; for (let i = 1; i <= N; i++) { const m = i / N, o = 1 - m, q = [0, 1].map(k => o * o * o * a[k] + 3 * o * o * m * b[k] + 3 * o * m * m * c[k] + m * m * m * d[k]); L += Math.hypot(q[0] - out[i - 1][0], q[1] - out[i - 1][1]); out.push(q.concat(L)); } return { L, at(s) { s = Math.max(0, Math.min(L, s)); let i = 0; while (i < N - 1 && out[i + 1][2] < s) i++; const p = out[i], q = out[i + 1], f = (s - p[2]) / Math.max(1e-6, q[2] - p[2]); return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; } }; };
+const aim = (P, s) => { const a = P.at(s - 2), b = P.at(s + 2); return Math.atan2(b[1] - a[1], b[0] - a[0]); };
+// one stroke: gather the legs, kick, glide. how far along it the frog is
+const stroke = x => { const i = Math.floor(x + 1e-9), h = Math.max(0, x - i), q = clamp((h - .52) / .48); return i + .22 * h + .78 * (1 - Math.pow(1 - q, 2.2)); };
+const UP = [-.496, -.868];      // the way it faces when its hands reach a lily
+class Component extends DCLogic {
+constructor(p) { super(p); this.r = {}; NAMES.forEach(n => { this.r[n] = { current: null }; }); this.tap = () => this.onTap(); }
+now() { return (window.__clock ? window.__clock() : performance.now()) / 1000; }
+el(n) { return this.r[n].current; }
+componentDidMount() { this.D = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); const c = this.el('c'); c.width = 390 * this.D; c.height = 844 * this.D;
+  this.n = 0; this.go('map'); this.loadSound(); const step = () => { requestAnimationFrame(step); this.frame(); }; step(); }
+go(phase, o) { this.phase = phase; this.at = this.now(); this.did = {}; this.tapAt = null; this.o = o || {}; this.ready = false; this.auto = null;
+  if (phase === 'swim' || phase === 'wait' || phase === 'home') this.life(true); else this.life(false, phase === 'sit' ? 2.2 : .5); }
+clipBuf(n) { this.bufs = this.bufs || {}; if (!this.bufs[n]) this.bufs[n] = fetch(CLIPS + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => this.ac.decodeAudioData(b, ok, no))).catch(() => { delete this.bufs[n]; return null; }); return this.bufs[n]; }
+life(on, fade) { const L = this.loop = this.loop || { on: false, src: [], k: 0, last: null }; if (!this.ac) return;
+  if (on) { if (L.on) return; L.on = true; if (!this.bus) { this.bus = this.ac.createGain(); this.bus.connect(this.ac.destination); } try { this.bus.gain.cancelScheduledValues(0); } catch (e) {} this.bus.gain.value = .62; clearTimeout(L.t); L.t = setTimeout(() => this.cycle(), 1500); return; }
+  if (!L.on) return; L.on = false; clearTimeout(L.t); const now = this.ac.currentTime, old = L.src; L.src = []; try { this.bus.gain.cancelScheduledValues(0); this.bus.gain.setValueAtTime(this.bus.gain.value, now); this.bus.gain.linearRampToValueAtTime(0, now + fade); } catch (e) {} old.forEach(x => { try { x.stop(now + fade); } catch (e) {} }); }
+cycle() { const L = this.loop; if (!L.on) return; const pool = SND.crickets.filter(x => x !== L.last), c = pool[Math.floor(Math.random() * pool.length)], k = SND.croaks[L.k++ % SND.croaks.length]; L.last = c;
+  Promise.all([this.clipBuf(c), this.clipBuf(k)]).then(([bc, bk]) => { if (!L.on) return; if (!bc || !bk) { L.t = setTimeout(() => this.cycle(), 4000); return; }
+    const play = (b, pan) => { if (this.ac.state !== 'running') this.ac.resume(); const x = this.ac.createBufferSource(); x.buffer = b; let n = x; if (this.ac.createStereoPanner) { const p = this.ac.createStereoPanner(); p.pan.value = pan; n.connect(p); n = p; } n.connect(this.bus); x.start(this.ac.currentTime + .03); L.src.push(x); x.onended = () => { L.src = L.src.filter(y => y !== x); }; };
+    play(bc, Math.random() * .6 - .45); L.t = setTimeout(() => { if (!L.on) return; play(bk, Math.random() * .5 + .1); L.t = setTimeout(() => this.cycle(), (bk.duration + 1 + Math.random()) * 1000); }, (bc.duration + 2) * 1000); }); }
+async loadSound() { try { this.raw = await (await fetch(SOUND)).json(); } catch (e) { this.raw = null; } }
+async wake() { try { const C = window.AudioContext || window.webkitAudioContext; this.ac = this.ac || new C(); this.ac.resume(); if (this.buf || !this.raw) return; this.buf = {};
+  for (const k of ['drop', 'bell']) { const b = atob(this.raw[k]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); this.buf[k] = await this.ac.decodeAudioData(u.buffer); } } catch (e) {} }
+play(k, vol, rate) { try { const b = this.buf && this.buf[k]; if (!b) return; const s = this.ac.createBufferSource(), v = this.ac.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; v.gain.value = vol; s.connect(v); v.connect(this.ac.destination); s.start(); } catch (e) {} }
+once(k, f) { if (!this.did[k]) { this.did[k] = 1; f(); } }
+onTap() { this.wake(); const t = this.now(), u = t - this.at, p = this.phase; if (this.tapAt !== null) return;
+  if (p === 'map' && Math.hypot(PAN.x, PAN.y) > 30) { PAN.glide = { x: PAN.x, y: PAN.y, t0: t }; PAN.vx = PAN.vy = 0; return; }
+  if ((p === 'map' || p === 'swim' || p === 'wait') && u > .4) this.tapAt = t;
+  else if ((p === 'sit' || p === 'home') && this.ready) this.tapAt = t; }
+/* drawing */
+// two of the nine lilies are green, another two each time: one near, one far. A lily keeps its colour in the close shot too
+leaf(g, k, x, y, s, a) { const i = GREENS.indexOf(k); if (i < 0) { this.pad(g, x, y, s, a); return; } const e = this.el(i ? 'iGreenB' : 'iGreenA'); if (!e.naturalWidth) return; const w = 290 * s, h = w * e.naturalHeight / e.naturalWidth * .56; g.globalAlpha = a; g.drawImage(e, x - w / 2, y - h * .46, w, h); g.globalAlpha = 1; }
+pick(L, n) { let i = 0; while (i < L.length - 1 && L[i + 1][0] <= n) i++; return L[i]; }
+clip(g, set, n, X, Y, s, a) { const f = this.pick(META[set], n), e = this.el({ land: 'iLand', dive: 'iDive', climb: 'iClimb', slip: 'iSlip' }[set]); if (!e.naturalWidth) return; g.globalAlpha = a === undefined ? 1 : a; g.drawImage(e, f[1], f[2], f[3], f[4], X + (f[5] - CX) * s, Y + (f[6] - CY) * s, f[7] * s, f[8] * s); g.globalAlpha = 1; }
+mid(set, n) { const f = this.pick(META[set], n); return [f[5] + f[7] / 2 - CX, f[6] + f[8] / 2 - CY]; }
+pad(g, x, y, s, a) { const e = this.el('iPad'); if (!e.naturalWidth || a <= .004) return; const w = 294.6 * s; g.globalAlpha = a; g.drawImage(e, x - w / 2, y - w * 163 / 1426 / 2, w, w * 163 / 1426); g.globalAlpha = 1; }
+frog(g, X, Y, s, o) { o = o || {}; const e = this.el('iFrog'), y = this.el('iEyes'); if (!e.naturalWidth) return; const k = 163.3 / 790 * s, fx = X + (240 - CX) * s, fy = Y + (634 - CY) * s; g.save(); g.translate(fx, fy); g.rotate(o.nod || 0); g.scale(1 + (o.low || 0) * .5, 1 - (o.low || 0)); const x0 = (175.1 - 240) * s, y0 = (510.2 - 634) * s;
+  g.drawImage(e, x0, y0, 790 * k, 605 * k); if (o.lid > .06) g.drawImage(y, 120 * Math.round(clamp(o.lid) * 7), 0, 120, 110, x0 + 107 * k, y0 + 73 * k, 120 * k, 110 * k); g.restore(); }
+// only the eyes above the water, watching
+eyes(g, x, y, k, up, lid) { const e = this.el('iFrog'), L = this.el('iEyes'); if (up <= .02 || !e.naturalWidth) return; const h = 212 * up; g.save(); g.beginPath(); g.rect(x - 60, y - 212 * k - 4, 130, 212 * k + 4); g.clip(); g.drawImage(e, 0, 0, 279, h, x - 150 * k, y - h * k, 279 * k, h * k); if (lid > .06 && up > .98) g.drawImage(L, 120 * Math.round(lid * 7), 0, 120, 110, x + (107 - 150) * k, y + (73 - 212) * k, 120 * k, 110 * k); g.restore();
+  g.strokeStyle = `rgba(112,168,204,${.7 * up})`; g.lineWidth = 1.6; g.beginPath(); g.ellipse(x + 4, y, 175 * k, 26 * k, 0, 0, 6.3); g.stroke(); }
+ink(g, v, X, Y, s, q, lean, rise) { const e = this.el('iInk'); if (!e || !e.naturalWidth) return; const f = INK[v % INK.length], z = s * q * INK_K / f[6], fx = X + (284 - CX) * s, fy = Y + (598 - CY) * s, w = f[2] * z, h = f[3] * z;
+  rise = rise === undefined ? 1 : rise; g.save(); if (rise < 1) { g.beginPath(); g.rect(fx - w * 2, fy - h * 3, w * 4, h * 3 + 1); g.clip(); } g.translate(fx, fy + (1 - rise) * h * 1.02); g.rotate((lean || 0) * .0055 * (.4 + .6 * rise)); g.drawImage(e, f[0], f[1], f[2], f[3], -f[4] * z, -f[5] * z, w, h); g.restore(); }
+rise(g, i, X, Y, s, lean, a) { const e = this.el('iRise'); if (!e || !e.naturalWidth || a <= .004) return; const C = RISE.cells, q = Math.max(0, Math.min(C.length - 1, i / 2)), j = Math.floor(q), f = q - j, z = s * INK_K, fx = X + (284 - CX) * s, fy = Y + (598 - CY) * s;
+  const cell = (c, al) => { if (al <= .004) return; g.globalAlpha = al; g.drawImage(e, c[0], c[1], c[2], c[3], (RISE.x0 + c[4] / RISE.S - 284) * z, (RISE.y0 + c[5] / RISE.S - 582) * z, c[2] / RISE.S * z, c[3] / RISE.S * z); };
+  g.save(); g.translate(fx, fy); g.rotate((lean || 0) * .0055); cell(C[j], a); if (j + 1 < C.length) cell(C[j + 1], a * f); g.restore(); g.globalAlpha = 1; }
+// the frog under the water, drawn on its path; twice, so the ink holds
+dive(g, P, s, k, x, dark, turn) { const [X, Y] = P.at(s), h = x - Math.floor(x + 1e-9), n = h < .52 ? 1 + 16 * soft(h / .52) : 17 - 16 * clamp((h - .52) / .16), f = this.pick(META.climb, n), e = this.el('iClimb'); if (!e.naturalWidth) return;
+  g.save(); g.translate(X, Y); g.rotate(aim(P, s) + 2.09); g.scale(k, k); for (let i = 0; i < dark; i++) g.drawImage(e, f[1], f[2], f[3], f[4], f[5] - 276, f[6] - 682, f[7], f[8]); g.restore(); }
+wake2(g, P, x, D, T, amt, sc) { for (let i = Math.floor(x); i > x - 4 && i > -4; i--) { const at = i + .56; if (x > at) { const [X, Y] = P.at(stroke(i + .3) * D); ring(g, X, Y, (x - at) * T, sc, (i & 7) + 2, amt, 3.4); } } }
+blink(t, at) { const v = t - at; return v < 0 || v > .42 ? 0 : v < .14 ? v / .14 : v < .22 ? 1 : 1 - (v - .22) / .2; }
+// one breath before the eyes close: in, then out and down. The cut falls on the way down
+breath(t) { return t < .55 ? -.06 * soft(t / .55) : t < 1.55 ? mix(-.06, .13, soft((t - .55) / 1)) : mix(.13, 0, soft((t - 1.55) / 1.6)); }
+sway(u, a) { return a * Math.exp(-.45 * u) * Math.cos(2 * u) + 1.2 * Math.sin(u * .8); }
+pond(g, fresh) { const e = this.el('iReeds'); if (e.naturalWidth) { g.globalAlpha = .85; g.drawImage(e, 390 - 214, 36, 216, 216 * 255 / 538); g.globalAlpha = 1; }
+  for (let k = 8; k >= 0; k--) { const o = SLOT[k]; this.leaf(g, k, o.x, o.y, o.s, .5 + .5 * o.d); if (k < this.n) this.ink(g, INKV[k], o.x, o.y, o.s, LOTUS, fresh && k === fresh.k ? fresh.lean : 0, 1); } }
+say(n, on) { this.el(n).style.opacity = on ? 1 : 0; }
+frame() { const t = this.now(), c = this.el('c'); if (!c) return; if (this.auto !== null && t - this.at > this.auto && this.tapAt === null) { this.auto = null; this.onTap(); }
+  const g = c.getContext('2d'), D = this.D; for (let i = 0; i < 3; i++) { const p = this.phase, a = this.at; g.setTransform(D, 0, 0, D, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 390, 844); g.imageSmoothingQuality = 'high';
+    this.el('map').style.visibility = p === 'map' ? 'visible' : 'hidden'; document.getElementById('card').style.visibility = p === 'card' ? 'visible' : 'hidden'; this.say('cap', p === 'swim' || p === 'wait'); this.say('later', false); document.getElementById('timer').style.opacity = 0;
+    this[p](g, t - this.at, t); if (this.phase === p && this.at === a) break; } }      // a cut inside this frame: draw the new shot at once
+/* 2 · the map. The frog swims in the small pond. A tap presses that pond like a button; as it comes back, cut */
+map(g, u, t) { panStep(t); const v = this.tapAt === null ? -1 : t - this.tapAt, first = this.n === 0, k = v < 0 || !first ? 1 : v < .13 ? 1 - .075 * soft(v / .13) : .925 + .075 * soft((v - .13) / .2), px = 177, py = 566;
+  const mine = document.getElementById('mine'); if (mine) mine.style.transform = `scale(${-k},${k})`; this.say('enter', first); this.say('morrow', !first);
+  g.save(); g.translate(PAN.x + px, PAN.y + py); g.scale(k, k); g.translate(-px, -py);
+  if (first) { const T = 1.7, x = u / T + .56, D2 = 34, s = stroke(x) * D2; ring(g, 222, 588, u + (this.o.ring ?? .55), .34, 3, 2.2, 4.5); this.wake2(g, BASIN, x, D2, T, 1.5, .13); this.dive(g, BASIN, s, .23, x, 3); if (v >= 0) { this.once('press', () => this.play('drop', .55, 1.1)); ring(g, ...BASIN.at(s), v, .4, 5, 2.4, 3); }
+    if (v > .33) { g.restore(); const h = aim(BASIN, s); let best = 0, b = 1e9; for (let q = 0; q < POOL.L; q += 6) { const P = POOL.at(q), a = Math.abs(Math.atan2(Math.sin(aim(POOL, q) - h), Math.cos(aim(POOL, q) - h))), w = a * 130 + Math.hypot(P[0] - 200, P[1] - 640) * .9; if (w < b) { b = w; best = q; } } this.go('swim', { from: best, x: x % 1 }); return; } }
+  else { const z = SPOT[Math.min(8, this.n)], full = this.n > 8; if (this.o.ring !== undefined) ring(g, z[0], z[1] + 2, u + this.o.ring, .42, 5, 2.4, 4.5);
+    [...SPOT.keys()].filter(i => i < this.n || (i === this.n && !full)).sort((a, b) => SPOT[a][1] - SPOT[b][1]).forEach(i => { const p = SPOT[i]; if (i < this.n) this.ink(g, INKV[i], p[0], p[1], p[2], 1, i === this.n - 1 ? this.sway(u, 7) : 0, 1); else this.frog(g, p[0], p[1], p[2] * .8, { lid: this.blink(u % 5, 2.4) }); });
+    if (full) this.dive(g, BASIN, stroke(u / 1.7) * 34, .23, u / 1.7, 3);
+    if (v >= 0) { g.restore(); full ? location.reload() : this.go('card'); return; } }
+  g.restore(); }
+/* between days: a plain white card, only in this cut */
+card(g, u) { document.getElementById('card').textContent = 'day ' + DAYS[Math.min(8, this.n)]; if (u > 1.3) this.go('wait'); }
+/* 3–4 · day one: the same swim, nearer; under the lilies and between them. A tap: it turns to the first lily and starts to climb. Cut on the leg coming up */
+swim(g, u, t) { const T = 1.6, x0 = this.o.x ?? .3, D2 = 88, x = x0 + u / T, s = (this.o.from ?? 0) + (stroke(x) - stroke(x0)) * D2, z = SLOT[0], d = [z.x + (276 - CX) * z.s, z.y + (682 - CY) * z.s];
+  const P0 = { at: q => POOL.at((this.o.from ?? 0) + q - stroke(x0) * D2) }; idle(g, u + 3, 12, 1);
+  if (this.tapAt === null) { this.wake2(g, P0, x, D2, T, .9, .3); lift(g, PADS); this.dive(g, POOL, s, persp(POOL.at(s)[1]), x, 2); this.pond(g); return; }
+  if (!this.did.turn) { const X = x0 + (this.tapAt - this.at) / T, S = (this.o.from ?? 0) + (stroke(X) - stroke(x0)) * D2, a = POOL.at(S), h = aim(POOL, S), far = Math.hypot(a[0] - d[0], a[1] - d[1]), m = Math.min(90, 30 + far * .35); this.did.turn = 1; const c = curve(a, [a[0] + Math.cos(h) * m, a[1] + Math.sin(h) * m], [d[0] - UP[0] * m, d[1] - UP[1] * m], d), h0 = X % 1, st = p => p - stroke(h0), N = Math.max(2, Math.round(c.L / 105 + stroke(h0))); this.way = { c, h0, N, D: c.L / st(N), a, s0: persp(a[1]) }; this.play('drop', .5, 1); }
+  const w = this.way, v = t - this.tapAt, T2 = .85, X = w.h0 + v / T2, q = (stroke(Math.min(w.N, X)) - stroke(w.h0)) * w.D, end = (w.N - w.h0) * T2; ring(g, w.a[0], w.a[1], v, .6, 4, 1.6, 4);
+  for (let i = 0; i < w.N; i++) if (X > i + .56) { const p = w.c.at(Math.max(0, stroke(i + .3) - stroke(w.h0)) * w.D); ring(g, p[0], p[1], (X - i - .56) * T2, .3, i + 2, .9, 3.4); } lift(g, PADS);
+  if (v < end) this.dive(g, w.c, q, mix(w.s0, z.s, q / w.c.L), X, 2); this.pond(g); const n = 1 + (v - end) * 34; if (n > 22) this.once('out', () => this.play('drop', .4, 1.2)); if (v >= end) this.clip(g, 'climb', Math.min(n, REACH), z.x, z.y, z.s);
+  if (n >= REACH) this.go('sit', { climb: true }); }
+/* every other day: the frog waits on the last lily it climbed. A tap: it breathes in, breathes out and sinks. Cut on the way down */
+wait(g, u, t) { const o = SLOT[Math.min(8, this.n)], v = this.tapAt === null ? -1 : t - this.tapAt; idle(g, u + 3, 12, 1); if (v >= 0) { this.once('tap', () => this.play('drop', .5, 1)); ring(g, o.x, o.y + 4, v, .8, 4, 1.8, 5); } lift(g, PADS); this.pond(g);
+  this.frog(g, o.x, o.y, o.s, { lid: v < 0 ? this.blink(u % 5.5, 2.6) : 0, low: v < 0 ? 0 : this.breath(v) }); if (v > 1.0) this.go('sit', { breath: .97 }); }
+/* 5–9 · one shot, no cuts: it settles, closes its eyes, the bell, a small hop, the bud, the lotus */
+sit(g, u, t) { const { x: X, y: Y, s } = NEAR, N = this.props.sit ?? 5, e0 = this.o.climb ? 3.7 : .75, bell = e0 + 1.8 + N, hop = bell + 6.4, air = .72, plop = hop + .42 + air, born = plop + 2.3, v = u - born, W = [118, 702], E = [X + 88, Y + 74];
+  for (let i = -1; i < u / 4.6; i++) { const a = u - i * 4.6; if (a < 10) ring(g, X + (i & 1 ? 10 : -6), Y + 34, a, 1.05, (i + 9) % 7 + 1, .75, 10); }
+  if (!this.o.climb) ring(g, X, Y + 6, u + .97, 1.5, 4, 1.5, 5); if (u > plop - .2) { ring(g, W[0], W[1], u - plop + .2, .8, 5, 2.4, 5.5); ring(g, W[0], W[1], u - plop - .2, .5, 6, 1.7, 4); }
+  if (v > -.9) for (let i = 0; i < 2; i++) ring(g, X, Y - 9, v + .9 - i * .7, .4, 8 + i, 1.3, 3); if (v > 4.2) ring(g, E[0], E[1], v - 4.2, .5, 4, 1.3, 4); lift(g, [[X, Y - 1, 128, GREENS.includes(this.n) ? 38 : 30]]);
+  const push = u > hop + .42 ? 4 * Math.exp(-3 * (u - hop - .42)) * Math.sin(11 * (u - hop - .42)) : 0; this.leaf(g, this.n, X, Y + push, s, 1);
+  const n = HEAVE + u * 27; if (this.o.climb && n < 121) this.clip(g, 'climb', n, X, Y, s);
+  else if (u < hop + .42) { if (u >= bell) this.once('bell', () => this.play('bell', .9)); const lid = u < bell ? soft((u - e0) / 1.7) : 1 - soft((u - bell - 1.1) / 2.4) + this.blink(u, bell + 4.9), low = (this.o.climb ? 0 : this.breath(u + this.o.breath)) + .2 * soft((u - hop) / .34); this.frog(g, X, Y, s, { lid, low }); }
+  else if (u < plop + .3) { this.once('plop', () => {}); const q = (u - hop - .42) / air, m = 28 + 21 * Math.min(1.1, q), M = this.mid('dive', m), A = [X + (this.mid('dive', 24)[0]) * s, Y + this.mid('dive', 24)[1] * s], x = mix(A[0], W[0] + 4, q), y = mix(A[1], W[1] + 26, q) - 4 * 66 * q * (1 - q); g.save(); g.beginPath(); g.rect(-60, -200, 520, 200 + W[1]); g.clip(); this.clip(g, 'dive', m, x - M[0] * s, y - M[1] * s, s); g.restore(); }
+  if (u >= plop - .2) this.once('in', () => this.play('drop', .3, .75));
+  const T = document.getElementById('timer'), ts = e0 + 1.8; if (u > ts && u < bell) { const L = Math.max(0, Math.ceil(bell - u)); T.textContent = Math.floor(L / 60) + ':' + String(L % 60).padStart(2, '0'); T.style.opacity = 1; }
+  const w = this.tapAt === null ? -1 : t - this.tapAt; if (v > 0) { let i = 0; while (i < GROW.length - 2 && v > GROW[i + 1][0]) i++; const a = GROW[i], b = GROW[i + 1], m = mix(a[1], b[1], soft((v - a[0]) / (b[0] - a[0])));
+    let lean = 15 * (1 - soft(v / 6.5)); for (const [at, A] of [[1.55, -34], [3.95, 30], [8.5, -9], [9.8, 11]]) { const q = v - at; if (q > 0) lean += A * Math.exp(-.8 * q) * Math.sin(1.9 * q); } lean += 3 * Math.sin(v * .75) * soft((v - 9) / 4);
+    const L = lean + 8 * (1 - soft(v / 7)) * Math.sin(v * 1.1) + (w > 0 ? 6 * soft(w / .4) : 0), fi = (m - 32) / 133 * (RISE.count - 1), k = soft((fi - (RISE.count - 24)) / 23); this.rise(g, fi, X, Y, s, L, 1 - k); if (k > 0) { g.globalAlpha = k; this.ink(g, INKV[this.n], X, Y, s, 1, L, 1); g.globalAlpha = 1; } }
+  this.eyes(g, E[0], E[1], .22, soft((v - 4.2) / 1.1) * (w < 0 ? 1 : 1 - soft(w / .26)), w < 0 ? this.blink(v, 7.4) + this.blink(v, 13.6) : 0); this.ready = v > 15.6;
+  // 9→10: the eyes go under, and while the ring is still opening, cut
+  if (w >= 0) { this.once('sink', () => this.play('drop', .35, .9)); ring(g, E[0], E[1], w, .55, 6, 2, 4); } if (w > .36) { this.n = Math.min(9, this.n + 1); this.go('home', { k: this.n - 1 }); } }
+/* 10 · back in the pond. The same ring, at the same lily: it swims out from exactly where it went under, to the next lily, and climbs up */
+home(g, u, t) { const k = this.o.k, o = SLOT[k], last = k === 8, a = [o.x + 99 * o.s, o.y + 83 * o.s], v = this.tapAt === null ? -1 : t - this.tapAt; ring(g, a[0], a[1], u + .36, .55, 6, 2, 4.5); for (let i = 0; i < 3; i++) ring(g, o.x, o.y + 6, u - .5 - i * 1.5, .75 * (.5 + o.s), i + 3, 1.7, 5); const fresh = { k, lean: this.sway(u, 9) };
+  if (last) { if (!this.did.way) { this.did.way = 1; const J = 700, b = POOL.at(J), h = aim(POOL, J), c = curve(a, [a[0] - 30, a[1] + 60], [b[0] - Math.cos(h) * 90, b[1] - Math.sin(h) * 90], b); this.way = { at: q => q <= c.L - 2 ? c.at(Math.max(0, q)) : POOL.at(J + q - c.L) }; }
+    const x = u / 1.6 + .5; this.sq = u ? this.sq + (stroke(x) - stroke(this.px)) * 172 * persp(this.way.at(this.sq)[1]) : 0; this.px = x; const s = this.sq; lift(g, PADS); this.dive(g, this.way, s, persp(this.way.at(s)[1]), x, 2); this.pond(g, fresh); this.ready = u > 6; this.say('later', false); if (v > 0) this.go('map', {}); return; }
+  const z = SLOT[k + 1], d = [z.x + (276 - CX) * z.s, z.y + (682 - CY) * z.s]; if (!this.way || this.way.k !== k || !this.did.way) { this.did.way = 1; const far = Math.hypot(d[0] - a[0], d[1] - a[1]), m = 34 + far * .3, side = d[0] > a[0] ? 1 : -1, c = curve(a, [a[0] + side * m * .8, a[1] + m * .45], [d[0] - UP[0] * m, d[1] - UP[1] * m], d), N = Math.max(2, Math.round(c.L / (170 * (o.s + z.s) / 2))), h0 = .5; this.way = { k, c, N, h0, D: c.L / (N - stroke(h0)) }; }
+  const w = this.way, T = 1.5, X = w.h0 + u / T, end = (w.N - w.h0) * T, q = (stroke(Math.min(w.N, X)) - stroke(w.h0)) * w.D; for (let i = 0; i < w.N; i++) if (X > i + .56) { const p = w.c.at(Math.max(0, stroke(i + .3) - stroke(w.h0)) * w.D); ring(g, p[0], p[1], (X - i - .56) * T, .3, i + 2, .9, 3.4); }
+  const sat = end + 119 / 28; if (u > sat) idle(g, u - sat + 3, 12, 1); if (v >= 0) { this.once('tap', () => this.play('drop', .5, 1)); ring(g, z.x, z.y + 4, v, .8, 5, 2, 4.5); }
+  lift(g, PADS); if (u < end) this.dive(g, w.c, q, mix(o.s, z.s, q / w.c.L), X, 2); this.pond(g, fresh); const n = 1 + (u - end) * 28; if (n > 22) this.once('out', () => this.play('drop', .4, 1.1)); if (u >= end && n < 121) this.clip(g, 'climb', n, z.x, z.y, z.s); if (n >= 121) this.frog(g, z.x, z.y, z.s, { lid: this.blink(u, sat + 1.8) });
+  this.ready = u > sat + .4; this.say('later', u > sat + 1.2);
+  // 10→11: a tap, a ring from its lily, and the same ring on the map
+  if (v > .45) this.go('map', { ring: .45 }); }
+renderVals() { return { ...this.r, tap: this.tap }; }
+}
+
+(function () {
+  const stage = document.getElementById('stage'), ios = /iP(hone|ad|od)/.test(navigator.userAgent), home = navigator.standalone === true;
+  function fit() { const w = innerWidth, h = ios && home ? Math.max(innerHeight, screen.height) : innerHeight, k = Math.min(w / 390, h / 844); stage.style.transform = `translate(${(w - 390 * k) / 2}px,${(h - 844 * k) / 2}px) scale(${k})`; stage.classList.toggle('soft', w - 390 * k > 4); }
+  addEventListener('resize', fit); fit();
+  const pond = new Component({}), refs = pond.renderVals(); document.querySelectorAll('[data-r]').forEach(e => { refs[e.dataset.r].current = e; });
+  const one = i => i.decode ? i.decode().catch(() => new Promise((ok, no) => { if (i.complete) return i.naturalWidth ? ok() : no(); i.onload = ok; i.onerror = no; })) : Promise.resolve();
+
+  // the welcome: a tap, the leap, the plop with the splash, the name, then the map
+  const wel = document.getElementById('wel'), v = document.getElementById('wv'); let st = 'idle', saidAt = 0, leave = 0;
+  const said = () => { if (st !== 'leap') return; st = 'said'; saidAt = performance.now(); wel.classList.add('said'); leave = setTimeout(done, 5500); };
+  // 1→2: a new ring opens where it went in, and in the middle of it, cut to the same ring on the map
+  const rw = document.getElementById('rw').getContext('2d'), done = () => { if (st !== 'said') return; st = 'going'; clearTimeout(leave); assets.then(() => { const t0 = performance.now(); pond.play('drop', .4, 1.1); const w = now => { const a = (now - t0) / 1000; rw.setTransform(2, 0, 0, 2, 0, 0); rw.clearRect(0, 0, 390, 844);
+    if (a < .55) { ring(rw, 199, 548, a, .8, 3, 2.2, 4.5); requestAnimationFrame(w); return; } st = 'gone'; pond.go('map', { ring: .55 }); pond.frame(); wel.style.display = 'none'; }; requestAnimationFrame(w); }, () => {}); };
+  const leap = () => { st = 'leap'; wel.classList.remove('hint'); pond.wake(); v.play().catch(() => {}); let plop = false, last = -1, still = 0, prev = performance.now(); const t0 = prev;
+    const w = now => { if (st !== 'leap') return; const dt = now - prev; prev = now; if (!plop && v.currentTime >= 2) { plop = true; pond.play('drop', .8); }
+      // an iPhone may pause the clip when the sound starts: keep it going, and never leave the frog in the air
+      if (v.currentTime === last) { still += dt; if (Math.floor(still / 600) > Math.floor((still - dt) / 600)) v.play().catch(() => {}); } else { still = 0; last = v.currentTime; }
+      if (still > 2500 || now - t0 > 9000) { try { v.currentTime = Math.max(0, (v.duration || 4.06) - .05); } catch (e) {} v.pause(); said(); return; } requestAnimationFrame(w); }; requestAnimationFrame(w); };
+  v.addEventListener('ended', said);
+  const tap = () => { if (!cm.hidden) { cm.hidden = true; return; } if (PAN.moved >= 8) { PAN.moved = 0; return; } if (st === 'gone') pond.tap(); else if (st === 'idle') leap(); else if (st === 'leap' && v.paused) v.play().catch(() => {}); else if (st === 'said' && performance.now() - saidAt > 1500) done(); };
+
+  buildLattice();
+  // replay any one cut
+  const cb = document.getElementById('cb'), cm = document.getElementById('cm'); let lily = 0;
+  const play = { a() { clearTimeout(leave); st = 'said'; saidAt = performance.now(); wel.style.display = ''; wel.classList.remove('hint'); wel.classList.add('said'); try { v.pause(); v.currentTime = (v.duration || 4.06) - .05; } catch (e) {} leave = setTimeout(done, 1600); },
+    b() { pond.n = 0; pond.go('map', { ring: 3 }); pond.auto = 1.6; }, c() { pond.n = 0; pond.go('swim', { from: 60, x: .56 }); pond.auto = 1.2; }, d() { pond.n = 1 + lily++ % 6; pond.go('wait'); pond.auto = 1.6; },
+    e() { pond.n = lily++ % 7; pond.go('sit', { climb: true }); const E = 3.7 + 1.8 + 5 + 6.4 + .42 + .72 + 2.3 + 15.4; pond.at -= E; pond.did = { bell: 1, plop: 1, in: 1 }; pond.auto = E + 1.6; }, f() { pond.n = 1 + lily % 6; const k = pond.n - 1; lily++; pond.go('home', { k }); pond.at -= 12; pond.did = { out: 1 }; pond.auto = 13.6; } };
+  cb.onclick = () => { cm.hidden = !cm.hidden; cb.setAttribute('aria-expanded', String(!cm.hidden)); };
+  cm.querySelectorAll('button').forEach(b => b.onclick = () => { cm.hidden = true; cb.setAttribute('aria-expanded', 'false'); pond.wake(); assets.then(() => { PAN.x = PAN.y = PAN.vx = PAN.vy = 0; if (b.dataset.k !== 'a') { clearTimeout(leave); v.pause(); st = 'gone'; wel.style.display = 'none'; } play[b.dataset.k](); }, () => {}); });
+  window.__pond = pond;
+  // drag the map: the stage is scaled, so moves are measured in its own pixels; a drag is never a tap
+  const tapEl = document.getElementById('tap'), scaleK = () => stage.getBoundingClientRect().width / 390;
+  tapEl.addEventListener('pointerdown', e => { if (st !== 'gone' || pond.phase !== 'map' || pond.tapAt !== null) return; PAN.glide = null; PAN.vx = PAN.vy = 0; PAN.drag = { x0: e.clientX, y0: e.clientY, px: PAN.x, py: PAN.y, lx: e.clientX, ly: e.clientY, lt: performance.now() }; PAN.moved = 0; try { tapEl.setPointerCapture(e.pointerId); } catch (x) {} });
+  tapEl.addEventListener('pointermove', e => { const D = PAN.drag; if (!D) return; const k = scaleK(), dx = (e.clientX - D.x0) / k, dy = (e.clientY - D.y0) / k; PAN.moved = Math.max(PAN.moved, Math.hypot(dx, dy)); PAN.x = D.px + dx; PAN.y = D.py + dy;
+    const now = performance.now(), dt = Math.max(8, now - D.lt); PAN.vx = (e.clientX - D.lx) / k / dt * 16; PAN.vy = (e.clientY - D.ly) / k / dt * 16; D.lx = e.clientX; D.ly = e.clientY; D.lt = now; });
+  const up = () => { const D = PAN.drag; PAN.drag = null; if (D && performance.now() - D.lt > 120) PAN.vx = PAN.vy = 0; if (PAN.moved < 8) PAN.vx = PAN.vy = 0; };
+  tapEl.addEventListener('pointerup', up); tapEl.addEventListener('pointercancel', up);
+  const assets = Promise.all([...document.querySelectorAll('#stage img')].map(one)), first = new Image(); first.src = v.poster;
+  assets.then(() => pond.componentDidMount(), () => { document.getElementById('wait').style.display = 'none'; document.getElementById('lost').style.display = 'block'; });
+  const open = () => { document.body.classList.add('ready'); document.getElementById('tap').addEventListener('click', tap); setTimeout(() => { if (st === 'idle') wel.classList.add('hint'); }, 1500); };
+  one(first).then(open, open);
+})();
+</script>
+</body>
+</html>
