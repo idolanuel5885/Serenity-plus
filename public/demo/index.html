@@ -154,7 +154,7 @@ function buildLattice() { const L = document.getElementById('lattice'); if (!L |
   let html = ''; for (let r = -13; r <= 13; r++) for (let c = -7; c <= 7; c++) { const x = 196 + c * 426 + (r & 1 ? 213 : 0), y = 560 + r * 232; if (r === 0 && c === 0) continue; const d = Math.hypot((x - 196) / 426, (y - 560) / 464); if (d > 7.2) continue;
     const h1 = hash(r, c), h2 = hash(c + 9, r - 4), i = Math.floor(h1 * 4), w = 262 + 50 * h2, h = w * R[i], o = Math.max(.12, .42 - .05 * d);
     html += `<img src="${'/demo/art/q' + i + '.webp'}" alt="" style="left:${(x - w / 2).toFixed(1)}px;top:${(y - h * .6).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;opacity:${o.toFixed(2)};filter:grayscale(1)${h2 > .5 ? ';transform:scaleX(-1)' : ''}">`; }
-  html += '<img id="mine" src="/demo/art/q2.webp" alt="" style="left:8px;top:444.5px;width:374px;height:173.5px;transform-origin:188px 127.5px">'; const N = document.getElementById('names'); L.innerHTML = html; L.appendChild(N); }
+  html += '<img id="mine" src="/demo/art/mine.webp" alt="" style="left:8px;top:444.5px;width:374px;height:173.5px;transform-origin:188px 127.5px">'; const N = document.getElementById('names'); L.innerHTML = html; L.appendChild(N); }
 /* ---- the rough cut. Rules: no zoom, no fade, no superimpose. Every shot starts on a cut, in the middle of a movement ---- */
 const CX = 284.4, CY = 608.6, NEAR = { x: 196, y: 640, s: .889 }, LOTUS = .8;
 const GROW = [[0, 32], [.7, 37], [1.5, 38], [3.2, 60], [3.9, 62], [6.1, 98], [7.1, 101], [8.5, 113], [9.7, 116], [12.7, 150], [15.2, 165]];
