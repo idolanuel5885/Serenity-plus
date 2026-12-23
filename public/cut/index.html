@@ -53,10 +53,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 <div id="home">back to your pond</div>
 </div>
 <div data-r="cap" style="opacity: 0">
-<div style="position: absolute; left:0;top:776px;width:390px;text-align:center;font-size:15px;color:#6b6b68;letter-spacing:0.12em">tap to meditate · 5 min</div>
+<div style="position: absolute; left:0;top:776px;width:390px;text-align:center;font-size:15px;color:#6b6b68;letter-spacing:0.12em">tap a lily to meditate · 5 min</div>
 </div>
 <div data-r="later" style="opacity: 0">
-<div style="position: absolute; left:0;top:776px;width:390px;text-align:center;font-size:15px;color:#6b6b68;letter-spacing:0.12em">The next bud rises tomorrow.</div>
+<div style="position: absolute; left:0;top:776px;width:390px;text-align:center;font-size:15px;color:#6b6b68;letter-spacing:0.12em">Where will tomorrow’s lotus grow?</div>
 </div>
 <div id="timer" aria-live="off"></div>
 <div id="card"></div>
@@ -76,7 +76,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 <div id="wait" role="status" aria-label="Loading"></div><div id="lost">The pictures didn’t load. Please refresh the page.</div>
 <button id="tap" type="button" aria-label="Tap the water"></button>
 <button id="cb" type="button" lang="he" aria-expanded="false" aria-controls="cm">קאטים</button>
-<div id="cm" dir="rtl" lang="he" hidden><button type="button" data-k="a"><b>1 ל־2</b><span>מהוולקאם למפה</span></button><button type="button" data-k="b"><b>2 ל־3</b><span>האגם נלחץ, ונכנסים</span></button><button type="button" data-k="c"><b>4 ל־5</b><span>על הטיפוס</span></button><button type="button" data-k="d"><b>יום 2+</b><span>על הנשימה</span></button><button type="button" data-k="e"><b>9 ל־10</b><span>על הצלילה, כל פעם מעלה אחר</span></button><button type="button" data-k="f"><b>10 ל־11</b><span>על האדווה</span></button></div>
+<div id="cm" dir="rtl" lang="he" hidden><button type="button" data-k="a"><b>1 ל־2</b><span>מהוולקאם למפה</span></button><button type="button" data-k="b"><b>2 ל־3</b><span>האגם נלחץ, ונכנסים</span></button><button type="button" data-k="c"><b>4 ל־5</b><span>על הטיפוס</span></button><button type="button" data-k="d"><b>יום 2+</b><span>בוחרים לילי, היא שוחה אליו</span></button><button type="button" data-k="g"><b>יום 2+</b><span>בוחרים את העלה שלה, על הנשימה</span></button><button type="button" data-k="e"><b>9 ל־10</b><span>על הצלילה, כל פעם מעלה אחר</span></button><button type="button" data-k="f"><b>10 ל־11</b><span>על האדווה</span></button></div>
 <script>
 class DCLogic { constructor(p) { this.props = p || {}; } }
 // one soft ring on still water: three broken brush lines and a breath of blue where it began
@@ -141,12 +141,14 @@ const aim = (P, s) => { const a = P.at(s - 2), b = P.at(s + 2); return Math.atan
 // one stroke: gather the legs, kick, glide. how far along it the frog is
 const stroke = x => { const i = Math.floor(x + 1e-9), h = Math.max(0, x - i), q = clamp((h - .52) / .48); return i + .22 * h + .78 * (1 - Math.pow(1 - q, 2.2)); };
 const UP = [-.496, -.868];      // the way it faces when its hands reach a lily
+// a lotus grows out of the water, never out of a leaf: beside a green leaf it stands just behind its far rim
+const ROOT = k => GREENS.includes(k) ? [40, -31] : [0, 0];
 class Component extends DCLogic {
 constructor(p) { super(p); this.r = {}; NAMES.forEach(n => { this.r[n] = { current: null }; }); this.tap = () => this.onTap(); }
 now() { return (window.__clock ? window.__clock() : performance.now()) / 1000; }
 el(n) { return this.r[n].current; }
 componentDidMount() { this.D = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); const c = this.el('c'); c.width = 390 * this.D; c.height = 844 * this.D;
-  this.n = 0; this.go('map'); this.loadSound(); const step = () => { requestAnimationFrame(step); this.frame(); }; step(); }
+  this.G = []; this.seat = null; this.k = 0; this.go('map'); this.loadSound(); const step = () => { requestAnimationFrame(step); this.frame(); }; step(); }
 go(phase, o) { this.phase = phase; this.at = this.now(); this.did = {}; this.tapAt = null; this.o = o || {}; this.ready = false; this.auto = null;
   if (phase === 'swim' || phase === 'wait' || phase === 'home') this.life(true); else this.life(false, phase === 'sit' ? 2.2 : .5); }
 clipBuf(n) { this.bufs = this.bufs || {}; if (!this.bufs[n]) this.bufs[n] = fetch(CLIPS + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => this.ac.decodeAudioData(b, ok, no))).catch(() => { delete this.bufs[n]; return null; }); return this.bufs[n]; }
@@ -161,10 +163,19 @@ async loadSound() { try { this.raw = await (await fetch(SOUND)).json(); } catch 
 async wake() { try { const C = window.AudioContext || window.webkitAudioContext; this.ac = this.ac || new C(); this.ac.resume(); if (this.buf || !this.raw) return; this.buf = {};
   for (const k of ['drop', 'bell']) { const b = atob(this.raw[k]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); this.buf[k] = await this.ac.decodeAudioData(u.buffer); } } catch (e) {} }
 play(k, vol, rate) { try { const b = this.buf && this.buf[k]; if (!b) return; const s = this.ac.createBufferSource(), v = this.ac.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; v.gain.value = vol; s.connect(v); v.connect(this.ac.destination); s.start(); } catch (e) {} }
+get n() { return this.G.length; }
+free() { return SLOT.map((o, k) => k).filter(k => !this.G.includes(k)); }
+// where it rests after the sit: a free lily close by, but not hidden behind the new lotus
+rest(k) { const o = SLOT[k], w = i => Math.hypot(SLOT[i].x - o.x, SLOT[i].y - o.y) + (Math.abs(SLOT[i].x - o.x) < 75 ? 140 : 0); return this.free().filter(i => i !== k).sort((a, b) => w(a) - w(b))[0]; }
+near(x, y, L) { return (L || this.free()).slice().sort((a, b) => Math.hypot(SLOT[a].x - x, SLOT[a].y - y) - Math.hypot(SLOT[b].x - x, SLOT[b].y - y))[0]; }
 once(k, f) { if (!this.did[k]) { this.did[k] = 1; f(); } }
-onTap() { this.wake(); const t = this.now(), u = t - this.at, p = this.phase; if (this.tapAt !== null) return;
+onTap(x, y) { this.wake(); const t = this.now(), u = t - this.at, p = this.phase; if (this.tapAt !== null) return;
   if (p === 'map' && Math.hypot(PAN.x, PAN.y) > 30) { PAN.glide = { x: PAN.x, y: PAN.y, t0: t }; PAN.vx = PAN.vy = 0; return; }
-  if ((p === 'map' || p === 'swim' || p === 'wait') && u > .4) this.tapAt = t;
+  if (p === 'map' && u > .4) this.tapAt = t;
+  else if ((p === 'swim' || p === 'wait') && u > .4) { // choose where today's lotus will grow: the lily you touch, or the nearest free one. A lotus that is already there only sways
+    if (x === undefined) { const o = this.seat === null ? [196, 640] : [SLOT[this.seat].x, SLOT[this.seat].y]; x = o[0]; y = o[1]; }
+    const k = this.near(x, y), o = SLOT[k], on = Math.abs(x - o.x) < 160 * o.s && Math.abs(y - o.y) < 46 * o.s, hit = on ? -1 : this.G.findIndex(i => { const q = SLOT[i]; return Math.abs(x - q.x - ROOT(i)[0] * q.s) < 90 * q.s && y > q.y - 230 * q.s && y < q.y + 30 * q.s; });
+    if (hit >= 0) { this.touch = { k: this.G[hit], t }; this.play('drop', .2, 1.4); return; } this.k = k; this.tapAt = t; }
   else if ((p === 'sit' || p === 'home') && this.ready) this.tapAt = t; }
 /* drawing */
 // two of the nine lilies are green, another two each time: one near, one far. A lily keeps its colour in the close shot too
@@ -187,16 +198,24 @@ rise(g, i, X, Y, s, lean, a) { const e = this.el('iRise'); if (!e || !e.naturalW
 dive(g, P, s, k, x, dark, turn) { const [X, Y] = P.at(s), h = x - Math.floor(x + 1e-9), n = h < .52 ? 1 + 16 * soft(h / .52) : 17 - 16 * clamp((h - .52) / .16), f = this.pick(META.climb, n), e = this.el('iClimb'); if (!e.naturalWidth) return;
   g.save(); g.translate(X, Y); g.rotate(aim(P, s) + 2.09); g.scale(k, k); for (let i = 0; i < dark; i++) g.drawImage(e, f[1], f[2], f[3], f[4], f[5] - 276, f[6] - 682, f[7], f[8]); g.restore(); }
 wake2(g, P, x, D, T, amt, sc) { for (let i = Math.floor(x); i > x - 4 && i > -4; i--) { const at = i + .56; if (x > at) { const [X, Y] = P.at(stroke(i + .3) * D); ring(g, X, Y, (x - at) * T, sc, (i & 7) + 2, amt, 3.4); } } }
+leap(g, q, X, Y, s, W, up) { const m = 28 + 21 * Math.min(1.1, q), M = this.mid('dive', m), A = this.mid('dive', 24), x = mix(X + A[0] * s, W[0] + 4 * s, q), y = mix(Y + A[1] * s, W[1] + 29 * s, q) - 4 * up * q * (1 - q); g.save(); g.beginPath(); g.rect(-60, -200, 520, 200 + W[1]); g.clip(); this.clip(g, 'dive', m, x - M[0] * s, y - M[1] * s, s); g.restore(); }
 blink(t, at) { const v = t - at; return v < 0 || v > .42 ? 0 : v < .14 ? v / .14 : v < .22 ? 1 : 1 - (v - .22) / .2; }
 // one breath before the eyes close: in, then out and down. The cut falls on the way down
 breath(t) { return t < .55 ? -.06 * soft(t / .55) : t < 1.55 ? mix(-.06, .13, soft((t - .55) / 1)) : mix(.13, 0, soft((t - 1.55) / 1.6)); }
 sway(u, a) { return a * Math.exp(-.45 * u) * Math.cos(2 * u) + 1.2 * Math.sin(u * .8); }
-pond(g, fresh) { const e = this.el('iReeds'); if (e.naturalWidth) { g.globalAlpha = .85; g.drawImage(e, 390 - 214, 36, 216, 216 * 255 / 538); g.globalAlpha = 1; }
-  for (let k = 8; k >= 0; k--) { const o = SLOT[k]; this.leaf(g, k, o.x, o.y, o.s, .5 + .5 * o.d); if (k < this.n) this.ink(g, INKV[k], o.x, o.y, o.s, LOTUS, fresh && k === fresh.k ? fresh.lean : 0, 1); } }
+foot(g, x, y, s, a) { g.strokeStyle = `rgba(112,168,204,${a})`; g.lineWidth = Math.max(.7, 1.7 * s); g.beginPath(); g.ellipse(x, y, 25 * s, 6.5 * s, 0, .15, 2.99); g.stroke(); }
+grown(g, k, o, lean) { const r = ROOT(k), x = o.x + r[0] * o.s, y = o.y + r[1] * o.s; this.ink(g, INKV[k], x, y, o.s, LOTUS, lean || 0, 1); if (o.s > .19) this.foot(g, x, y - 9.5 * o.s, o.s, .6); }
+pond(g, fresh, at, who) { const e = this.el('iReeds'), t = this.now(); if (e.naturalWidth) { g.globalAlpha = .85; g.drawImage(e, 390 - 214, 36, 216, 216 * 255 / 538); g.globalAlpha = 1; }
+  for (let k = 8; k >= 0; k--) { const o = SLOT[k], has = this.G.includes(k), v = this.tapAt === null || k !== this.k || !(this.phase === 'swim' || this.phase === 'wait') ? -1 : t - this.tapAt, dip = v > 0 ? 5 * o.s * Math.exp(-3.5 * v) * Math.sin(12 * v) : 0, lean = fresh && k === fresh.k ? fresh.lean : this.touch && this.touch.k === k ? 14 * Math.exp(-1.1 * (t - this.touch.t)) * Math.sin(4.2 * (t - this.touch.t)) : 0;
+    if (has) this.grown(g, k, o, lean); this.leaf(g, k, o.x, o.y + dip, o.s, .5 + .5 * o.d); if (has && !GREENS.includes(k)) this.grown(g, k, o, lean); if (k === at) who(); } }
+// a swim to a lily: from a, facing h, legs at h0 of a stroke
+route(a, h, h0, k, T, deep) { const z = SLOT[k], d = [z.x + (276 - CX) * z.s, z.y + (682 - CY) * z.s], far = Math.hypot(a[0] - d[0], a[1] - d[1]), m = Math.min(90, 30 + far * .35), m1 = deep || m, c = curve(a, [a[0] + Math.cos(h) * m1, a[1] + Math.sin(h) * m1], [d[0] - UP[0] * m, d[1] - UP[1] * m], d), s0 = persp(a[1]), N = Math.max(2, Math.round(c.L / Math.max(112, 230 * (s0 + z.s) / 2) + stroke(h0))); return { k, c, h0, N, T, s0, D: c.L / (N - stroke(h0)), end: (N - h0) * T }; }
+wakes(g, w, v) { const X = w.h0 + v / w.T; for (let i = 0; i < w.N; i++) if (X > i + .56 && i + .56 > w.h0) { const p = w.c.at(Math.max(0, stroke(i + .3) - stroke(w.h0)) * w.D); ring(g, p[0], p[1], (X - i - .56) * w.T, .3, i + 2, .9, 3.4); } }
+body(g, w, v) { if (v < 0 || v >= w.end) return; const X = w.h0 + v / w.T, q = (stroke(Math.min(w.N, X)) - stroke(w.h0)) * w.D; this.dive(g, w.c, q, mix(w.s0, SLOT[w.k].s, q / w.c.L), X, 2); }
 say(n, on) { this.el(n).style.opacity = on ? 1 : 0; }
-frame() { const t = this.now(), c = this.el('c'); if (!c) return; if (this.auto !== null && t - this.at > this.auto && this.tapAt === null) { this.auto = null; this.onTap(); }
+frame() { const t = this.now(), c = this.el('c'); if (!c) return; if (this.auto !== null && t - this.at > this.auto && this.tapAt === null) { this.auto = null; this.onTap(...(this.autoAt || [])); }
   const g = c.getContext('2d'), D = this.D; for (let i = 0; i < 3; i++) { const p = this.phase, a = this.at; g.setTransform(D, 0, 0, D, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 390, 844); g.imageSmoothingQuality = 'high';
-    this.el('map').style.visibility = p === 'map' ? 'visible' : 'hidden'; document.getElementById('card').style.visibility = p === 'card' ? 'visible' : 'hidden'; this.say('cap', p === 'swim' || p === 'wait'); this.say('later', false); document.getElementById('timer').style.opacity = 0;
+    this.el('map').style.visibility = p === 'map' ? 'visible' : 'hidden'; document.getElementById('card').style.visibility = p === 'card' ? 'visible' : 'hidden'; this.say('cap', (p === 'swim' || p === 'wait') && this.tapAt === null); this.say('later', false); document.getElementById('timer').style.opacity = 0;
     this[p](g, t - this.at, t); if (this.phase === p && this.at === a) break; } }      // a cut inside this frame: draw the new shot at once
 /* 2 · the map. The frog swims in the small pond. A tap presses that pond like a button; as it comes back, cut */
 map(g, u, t) { panStep(t); const v = this.tapAt === null ? -1 : t - this.tapAt, first = this.n === 0, k = v < 0 || !first ? 1 : v < .13 ? 1 - .075 * soft(v / .13) : .925 + .075 * soft((v - .13) / .2), px = 196, py = 572;
@@ -204,50 +223,52 @@ map(g, u, t) { panStep(t); const v = this.tapAt === null ? -1 : t - this.tapAt, 
   g.save(); g.translate(PAN.x + px, PAN.y + py); g.scale(k, k); g.translate(-px, -py);
   if (first) { const T = 1.7, x = u / T + .56, D2 = 34, s = stroke(x) * D2; ring(g, 216, 594, u + (this.o.ring ?? .55), .3, 3, 2.2, 4.5); this.wake2(g, BASIN, x, D2, T, 1.5, .11); lift(g, LEAVES); this.dive(g, BASIN, s, .185, x, 3); this.far(g, 0, u); if (v >= 0) { this.once('press', () => this.play('drop', .55, 1.1)); ring(g, ...BASIN.at(s), v, .4, 5, 2.4, 3); }
     if (v > .33) { g.restore(); const h = aim(BASIN, s); let best = 0, b = 1e9; for (let q = 0; q < POOL.L; q += 6) { const P = POOL.at(q), a = Math.abs(Math.atan2(Math.sin(aim(POOL, q) - h), Math.cos(aim(POOL, q) - h))), w = a * 130 + Math.hypot(P[0] - 210, P[1] - 660) * .9; if (w < b) { b = w; best = q; } } this.go('swim', { from: best, x: x % 1 }); return; } }
-  else { const full = this.n > 8, z = FAR[Math.min(8, this.n)]; if (this.o.ring !== undefined) ring(g, z.x, z.y + 2, u + this.o.ring, .3, 5, 2.4, 4.5); lift(g, LEAVES); if (full) this.dive(g, BASIN, stroke(u / 1.7) * 34, .185, u / 1.7, 3); this.far(g, this.n, u);
+  else { const full = this.n > 8, z = FAR[full ? this.k : this.seat]; if (this.o.ring !== undefined) ring(g, z.x, z.y + 2, u + this.o.ring, .3, 5, 2.4, 4.5); lift(g, LEAVES); if (full) this.dive(g, BASIN, stroke(u / 1.7) * 34, .185, u / 1.7, 3); this.far(g, 1, u);
     if (v >= 0) { g.restore(); full ? location.reload() : this.go('card'); return; } }
   g.restore(); }
-far(g, n, u) { for (let k = 8; k >= 0; k--) { const o = FAR[k]; this.leaf(g, k, o.x, o.y, o.s, .6 + .4 * o.d); if (k < n) this.ink(g, INKV[k], o.x, o.y, o.s, LOTUS, k === n - 1 ? this.sway(u, 7) : 0, 1); if (n && k === n) this.frog(g, o.x, o.y, o.s, { lid: this.blink(u % 5, 2.4) }); } }
+far(g, some, u) { const last = this.G[this.G.length - 1]; for (let k = 8; k >= 0; k--) { const o = FAR[k], has = some && this.G.includes(k), lean = k === last ? this.sway(u, 7) : 0; if (has) this.grown(g, k, o, lean); this.leaf(g, k, o.x, o.y, o.s, .6 + .4 * o.d); if (has && !GREENS.includes(k)) this.grown(g, k, o, lean); if (some && k === this.seat && this.n < 9) this.frog(g, o.x, o.y, o.s, { lid: 1 }); } }
 /* between days: a plain white card, only in this cut */
 card(g, u) { document.getElementById('card').textContent = 'day ' + DAYS[Math.min(8, this.n)]; if (u > 1.3) this.go('wait'); }
-/* 3–4 · day one: the same swim, nearer; under the lilies and between them. A tap: it turns to the first lily and starts to climb. Cut on the leg coming up */
-swim(g, u, t) { const T = 1.6, x0 = this.o.x ?? .3, D2 = 88, x = x0 + u / T, s = (this.o.from ?? 0) + (stroke(x) - stroke(x0)) * D2, z = SLOT[0], d = [z.x + (276 - CX) * z.s, z.y + (682 - CY) * z.s];
-  const P0 = { at: q => POOL.at((this.o.from ?? 0) + q - stroke(x0) * D2) }; idle(g, u + 3, 12, 1);
+/* 3–4 · day one: the same swim, nearer; under the lilies and between them. You touch a lily: it turns there and starts to climb. Cut on the leg coming up */
+swim(g, u, t) { const T = 1.6, x0 = this.o.x ?? .3, D2 = 88, x = x0 + u / T, from = this.o.from ?? 0, s = from + (stroke(x) - stroke(x0)) * D2, P0 = { at: q => POOL.at(from + q - stroke(x0) * D2) }; idle(g, u + 3, 12, 1);
   if (this.tapAt === null) { this.wake2(g, P0, x, D2, T, .9, .3); lift(g, PADS); this.dive(g, POOL, s, persp(POOL.at(s)[1]), x, 2); this.pond(g); return; }
-  if (!this.did.turn) { const X = x0 + (this.tapAt - this.at) / T, S = (this.o.from ?? 0) + (stroke(X) - stroke(x0)) * D2, a = POOL.at(S), h = aim(POOL, S), far = Math.hypot(a[0] - d[0], a[1] - d[1]), m = Math.min(90, 30 + far * .35); this.did.turn = 1; const c = curve(a, [a[0] + Math.cos(h) * m, a[1] + Math.sin(h) * m], [d[0] - UP[0] * m, d[1] - UP[1] * m], d), h0 = X % 1, st = p => p - stroke(h0), N = Math.max(2, Math.round(c.L / 105 + stroke(h0))); this.way = { c, h0, N, D: c.L / st(N), a, s0: persp(a[1]) }; this.play('drop', .5, 1); }
-  const w = this.way, v = t - this.tapAt, T2 = .85, X = w.h0 + v / T2, q = (stroke(Math.min(w.N, X)) - stroke(w.h0)) * w.D, end = (w.N - w.h0) * T2; ring(g, w.a[0], w.a[1], v, .6, 4, 1.6, 4);
-  for (let i = 0; i < w.N; i++) if (X > i + .56) { const p = w.c.at(Math.max(0, stroke(i + .3) - stroke(w.h0)) * w.D); ring(g, p[0], p[1], (X - i - .56) * T2, .3, i + 2, .9, 3.4); } lift(g, PADS);
-  if (v < end) this.dive(g, w.c, q, mix(w.s0, z.s, q / w.c.L), X, 2); this.pond(g); const n = 1 + (v - end) * 34; if (n > 22) this.once('out', () => this.play('drop', .4, 1.2)); if (v >= end) this.clip(g, 'climb', Math.min(n, REACH), z.x, z.y, z.s);
-  if (n >= REACH) this.go('sit', { climb: true }); }
-/* every other day: the frog waits on the last lily it climbed. A tap: it breathes in, breathes out and sinks. Cut on the way down */
-wait(g, u, t) { const o = SLOT[Math.min(8, this.n)], v = this.tapAt === null ? -1 : t - this.tapAt; idle(g, u + 3, 12, 1); if (v >= 0) { this.once('tap', () => this.play('drop', .5, 1)); ring(g, o.x, o.y + 4, v, .8, 4, 1.8, 5); } lift(g, PADS); this.pond(g);
-  this.frog(g, o.x, o.y, o.s, { lid: v < 0 ? this.blink(u % 5.5, 2.6) : 0, low: v < 0 ? 0 : this.breath(v) }); if (v > 1.0) this.go('sit', { breath: .97 }); }
+  if (!this.did.turn) { this.did.turn = 1; const X = x0 + (this.tapAt - this.at) / T, S = from + (stroke(X) - stroke(x0)) * D2; this.way = this.route(POOL.at(S), aim(POOL, S), X % 1, this.k, .8); this.play('drop', .5, 1); }
+  this.arrive(g, this.way, t - this.tapAt, t - this.tapAt); }
+// the ring at the lily you chose, the swim, the first half of the climb, cut
+arrive(g, w, v, since, before) { const z = SLOT[w.k], n = 1 + (v - w.end) * 34; ring(g, z.x, z.y + 5, since, .95 * (.5 + z.s), 4, 1.9, 5); this.wakes(g, w, v); if (before) before(0); lift(g, PADS); if (before) before(1); else this.body(g, w, v);
+  if (n > 22) this.once('out', () => this.play('drop', .4, 1.2)); this.pond(g, null, before && v < 0 ? this.seat : w.k, () => { if (before && v < .3) before(2); if (v >= w.end) this.clip(g, 'climb', Math.min(n, REACH), z.x, z.y, z.s); }); if (n >= REACH) this.go('sit', { climb: true }); }
+/* every other day: it wakes on the lily where it rested. You touch a lily: a small hop, the swim, the climb, cut. Its own lily: one breath, cut on the way down */
+wait(g, u, t) { const o = SLOT[this.seat], v = this.tapAt === null ? -1 : t - this.tapAt, lid = Math.max(1 - soft((u - .7) / 1.1), v < 0 ? this.blink((u - 1) % 5.5, 3.2) : 0) * (v < 0 ? 1 : 1 - soft(v / .2)); idle(g, u + 3, 12, 1);
+  if (v >= 0 && this.k !== this.seat) { const G0 = .32, AIR = .52, W = [o.x - 88 * o.s, o.y + 70 * o.s], hit = G0 + AIR; if (!this.did.turn) { this.did.turn = 1; const z = SLOT[this.k], a = [W[0], W[1] + 26 * o.s]; this.way = this.route(a, z.x > o.x ? 1.2 : 1.95, .44, this.k, .85, 250 * o.s); this.play('drop', .35, 1.2); } if (v > hit - .1) this.once('in', () => this.play('drop', .4, .9));
+    const e = v - hit + .08; this.arrive(g, this.way, e, v, step => { if (step === 0) { if (v > hit - .14) ring(g, W[0], W[1], v - hit + .14, .75 * (.4 + o.s), 5, 2.2, 5); }
+      if (step === 1 && e > 0) { g.save(); if (e < .32) { g.beginPath(); g.rect(-60, W[1] - 4 - 300 * clamp((e - .12) / .2), 520, 1200); g.clip(); } this.body(g, this.way, e); g.restore(); } });
+    if (v < G0) this.frog(g, o.x, o.y, o.s, { lid, low: .2 * soft(v / G0) }); else if (v < hit + .12) this.leap(g, (v - G0) / AIR, o.x, o.y, o.s, W, 74 * o.s); return; }
+  if (v >= 0) { this.once('tap', () => this.play('drop', .5, 1)); ring(g, o.x, o.y + 4, v, .8, 4, 1.8, 5); } lift(g, PADS); this.pond(g, null, this.seat, () => this.frog(g, o.x, o.y, o.s, { lid, low: v < 0 ? 0 : this.breath(v) })); if (v > 1.0) this.go('sit', { breath: .97 }); }
 /* 5–9 · one shot, no cuts: it settles, closes its eyes, the bell, a small hop, the bud, the lotus */
-sit(g, u, t) { const { x: X, y: Y, s } = NEAR, N = this.props.sit ?? 5, e0 = this.o.climb ? 3.7 : .75, bell = e0 + 1.8 + N, hop = bell + 6.4, air = .72, plop = hop + .42 + air, born = plop + 2.3, v = u - born, W = [118, 702], E = [X + 88, Y + 74];
+sit(g, u, t) { const { x: X, y: Y, s } = NEAR, N = this.props.sit ?? 5, e0 = this.o.climb ? 3.7 : .75, bell = e0 + 1.8 + N, hop = bell + 6.4, air = .72, plop = hop + .42 + air, born = plop + 2.3, v = u - born, W = [118, 702], E = [X + 88, Y + 74], k0 = this.k, root = ROOT(k0), RX = X + root[0] * s, RY = Y + root[1] * s;
   for (let i = -1; i < u / 4.6; i++) { const a = u - i * 4.6; if (a < 10) ring(g, X + (i & 1 ? 10 : -6), Y + 34, a, 1.05, (i + 9) % 7 + 1, .75, 10); }
   if (!this.o.climb) ring(g, X, Y + 6, u + .97, 1.5, 4, 1.5, 5); if (u > plop - .2) { ring(g, W[0], W[1], u - plop + .2, .8, 5, 2.4, 5.5); ring(g, W[0], W[1], u - plop - .2, .5, 6, 1.7, 4); }
-  if (v > -.9) for (let i = 0; i < 2; i++) ring(g, X, Y - 9, v + .9 - i * .7, .4, 8 + i, 1.3, 3); if (v > 4.2) ring(g, E[0], E[1], v - 4.2, .5, 4, 1.3, 4); lift(g, [[X, Y - 1, 128, GREENS.includes(this.n) ? 38 : 30]]);
-  const push = u > hop + .42 ? 4 * Math.exp(-3 * (u - hop - .42)) * Math.sin(11 * (u - hop - .42)) : 0; this.leaf(g, this.n, X, Y + push, s, 1);
+  if (v > -.9) for (let i = 0; i < 2; i++) ring(g, RX, RY - 9, v + .9 - i * .7, .4, 8 + i, 1.5, 3); if (v > 4.2) ring(g, E[0], E[1], v - 4.2, .5, 4, 1.3, 4); lift(g, [[X, Y - 1, 128, GREENS.includes(k0) ? 38 : 30]]);
+  const push = u > hop + .42 ? 4 * Math.exp(-3 * (u - hop - .42)) * Math.sin(11 * (u - hop - .42)) : 0; this.leaf(g, k0, X, Y + push, s, 1);
   const n = HEAVE + u * 27; if (this.o.climb && n < 121) this.clip(g, 'climb', n, X, Y, s);
   else if (u < hop + .42) { if (u >= bell) this.once('bell', () => this.play('bell', .9)); const lid = u < bell ? soft((u - e0) / 1.7) : 1 - soft((u - bell - 1.1) / 2.4) + this.blink(u, bell + 4.9), low = (this.o.climb ? 0 : this.breath(u + this.o.breath)) + .2 * soft((u - hop) / .34); this.frog(g, X, Y, s, { lid, low }); }
-  else if (u < plop + .3) { this.once('plop', () => {}); const q = (u - hop - .42) / air, m = 28 + 21 * Math.min(1.1, q), M = this.mid('dive', m), A = [X + (this.mid('dive', 24)[0]) * s, Y + this.mid('dive', 24)[1] * s], x = mix(A[0], W[0] + 4, q), y = mix(A[1], W[1] + 26, q) - 4 * 66 * q * (1 - q); g.save(); g.beginPath(); g.rect(-60, -200, 520, 200 + W[1]); g.clip(); this.clip(g, 'dive', m, x - M[0] * s, y - M[1] * s, s); g.restore(); }
+  else if (u < plop + .3) this.leap(g, (u - hop - .42) / air, X, Y, s, W, 66);
   if (u >= plop - .2) this.once('in', () => this.play('drop', .3, .75));
   const T = document.getElementById('timer'), ts = e0 + 1.8; if (u > ts && u < bell) { const L = Math.max(0, Math.ceil(bell - u)); T.textContent = Math.floor(L / 60) + ':' + String(L % 60).padStart(2, '0'); T.style.opacity = 1; }
   const w = this.tapAt === null ? -1 : t - this.tapAt; if (v > 0) { let i = 0; while (i < GROW.length - 2 && v > GROW[i + 1][0]) i++; const a = GROW[i], b = GROW[i + 1], m = mix(a[1], b[1], soft((v - a[0]) / (b[0] - a[0])));
     let lean = 15 * (1 - soft(v / 6.5)); for (const [at, A] of [[1.55, -34], [3.95, 30], [8.5, -9], [9.8, 11]]) { const q = v - at; if (q > 0) lean += A * Math.exp(-.8 * q) * Math.sin(1.9 * q); } lean += 3 * Math.sin(v * .75) * soft((v - 9) / 4);
-    const L = lean + 8 * (1 - soft(v / 7)) * Math.sin(v * 1.1) + (w > 0 ? 6 * soft(w / .4) : 0), fi = (m - 32) / 133 * (RISE.count - 1), k = soft((fi - (RISE.count - 24)) / 23); this.rise(g, fi, X, Y, s, L, 1 - k); if (k > 0) { g.globalAlpha = k; this.ink(g, INKV[this.n], X, Y, s, 1, L, 1); g.globalAlpha = 1; } }
+    const L = lean + 8 * (1 - soft(v / 7)) * Math.sin(v * 1.1) + (w > 0 ? 6 * soft(w / .4) : 0), fi = (m - 32) / 133 * (RISE.count - 1), k = soft((fi - (RISE.count - 24)) / 23); this.rise(g, fi, RX, RY, s, L, 1 - k); if (k > 0) { g.globalAlpha = k; this.ink(g, INKV[k0], RX, RY, s, 1, L, 1); g.globalAlpha = 1; } this.foot(g, RX, RY - 9.5 * s, s, .7 * clamp(v / .4)); }
   this.eyes(g, E[0], E[1], .22, soft((v - 4.2) / 1.1) * (w < 0 ? 1 : 1 - soft(w / .26)), w < 0 ? this.blink(v, 7.4) + this.blink(v, 13.6) : 0); this.ready = v > 15.6;
   // 9→10: the eyes go under, and while the ring is still opening, cut
-  if (w >= 0) { this.once('sink', () => this.play('drop', .35, .9)); ring(g, E[0], E[1], w, .55, 6, 2, 4); } if (w > .36) { this.n = Math.min(9, this.n + 1); this.go('home', { k: this.n - 1 }); } }
-/* 10 · back in the pond. The same ring, at the same lily: it swims out from exactly where it went under, to the next lily, and climbs up */
-home(g, u, t) { const k = this.o.k, o = SLOT[k], last = k === 8, a = [o.x + 99 * o.s, o.y + 83 * o.s], v = this.tapAt === null ? -1 : t - this.tapAt; ring(g, a[0], a[1], u + .36, .55, 6, 2, 4.5); for (let i = 0; i < 3; i++) ring(g, o.x, o.y + 6, u - .5 - i * 1.5, .75 * (.5 + o.s), i + 3, 1.7, 5); const fresh = { k, lean: this.sway(u, 9) };
-  if (last) { if (!this.did.way) { this.did.way = 1; const J = 700, b = POOL.at(J), h = aim(POOL, J), c = curve(a, [a[0] - 30, a[1] + 60], [b[0] - Math.cos(h) * 90, b[1] - Math.sin(h) * 90], b); this.way = { at: q => q <= c.L - 2 ? c.at(Math.max(0, q)) : POOL.at(J + q - c.L) }; }
-    const x = u / 1.6 + .5; this.sq = u ? this.sq + (stroke(x) - stroke(this.px)) * 172 * persp(this.way.at(this.sq)[1]) : 0; this.px = x; const s = this.sq; lift(g, PADS); this.dive(g, this.way, s, persp(this.way.at(s)[1]), x, 2); this.pond(g, fresh); this.ready = u > 6; this.say('later', false); if (v > 0) this.go('map', {}); return; }
-  const z = SLOT[k + 1], d = [z.x + (276 - CX) * z.s, z.y + (682 - CY) * z.s]; if (!this.way || this.way.k !== k || !this.did.way) { this.did.way = 1; const far = Math.hypot(d[0] - a[0], d[1] - a[1]), m = 34 + far * .3, side = d[0] > a[0] ? 1 : -1, c = curve(a, [a[0] + side * m * .8, a[1] + m * .45], [d[0] - UP[0] * m, d[1] - UP[1] * m], d), N = Math.max(2, Math.round(c.L / (170 * (o.s + z.s) / 2))), h0 = .5; this.way = { k, c, N, h0, D: c.L / (N - stroke(h0)) }; }
-  const w = this.way, T = 1.5, X = w.h0 + u / T, end = (w.N - w.h0) * T, q = (stroke(Math.min(w.N, X)) - stroke(w.h0)) * w.D; for (let i = 0; i < w.N; i++) if (X > i + .56) { const p = w.c.at(Math.max(0, stroke(i + .3) - stroke(w.h0)) * w.D); ring(g, p[0], p[1], (X - i - .56) * T, .3, i + 2, .9, 3.4); }
-  const sat = end + 119 / 28; if (u > sat) idle(g, u - sat + 3, 12, 1); if (v >= 0) { this.once('tap', () => this.play('drop', .5, 1)); ring(g, z.x, z.y + 4, v, .8, 5, 2, 4.5); }
-  lift(g, PADS); if (u < end) this.dive(g, w.c, q, mix(o.s, z.s, q / w.c.L), X, 2); this.pond(g, fresh); const n = 1 + (u - end) * 28; if (n > 22) this.once('out', () => this.play('drop', .4, 1.1)); if (u >= end && n < 121) this.clip(g, 'climb', n, z.x, z.y, z.s); if (n >= 121) this.frog(g, z.x, z.y, z.s, { lid: this.blink(u, sat + 1.8) });
-  this.ready = u > sat + .4; this.say('later', u > sat + 1.2);
+  if (w >= 0) { this.once('sink', () => this.play('drop', .35, .9)); ring(g, E[0], E[1], w, .55, 6, 2, 4); } if (w > .36) { this.G.push(k0); this.seat = this.n < 9 ? this.rest(k0) : null; this.go('home', { k: k0 }); } }
+/* 10 · back in the pond. The same ring, at the same lily: it swims out from exactly where it went under, climbs onto a free lily, and closes its eyes. The day is over */
+home(g, u, t) { const k = this.o.k, o = SLOT[k], a = [o.x + 99 * o.s, o.y + 83 * o.s], v = this.tapAt === null ? -1 : t - this.tapAt, rx = o.x + ROOT(k)[0] * o.s, ry = o.y + (ROOT(k)[1] + 5) * o.s; ring(g, a[0], a[1], u + .36, .55, 6, 2, 4.5); for (let i = 0; i < 3; i++) ring(g, rx, ry, u - .5 - i * 1.5, .75 * (.5 + o.s), i + 3, 1.7, 5); const fresh = { k, lean: this.sway(u, 9) };
+  if (this.seat === null) { if (!this.did.way) { this.did.way = 1; const J = 700, b = POOL.at(J), h = aim(POOL, J), c = curve(a, [a[0] - 30, a[1] + 60], [b[0] - Math.cos(h) * 90, b[1] - Math.sin(h) * 90], b); this.way = { at: q => q <= c.L - 2 ? c.at(Math.max(0, q)) : POOL.at(J + q - c.L) }; }
+    const x = u / 1.6 + .5; this.sq = u ? this.sq + (stroke(x) - stroke(this.px)) * 172 * persp(this.way.at(this.sq)[1]) : 0; this.px = x; const s = this.sq; lift(g, PADS); this.dive(g, this.way, s, persp(this.way.at(s)[1]), x, 2); this.pond(g, fresh); this.ready = u > 6; if (v > 0) this.go('map', {}); return; }
+  const z = SLOT[this.seat]; if (!this.did.way) { this.did.way = 1; this.way = this.route(a, z.x > o.x ? .55 : 2.6, .5, this.seat, 1.5); } const w = this.way, end = w.end, sat = end + 119 / 28; this.wakes(g, w, u);
+  if (u > sat) idle(g, u - sat + 3, 12, 1); if (v >= 0) { this.once('tap', () => this.play('drop', .5, 1)); ring(g, z.x, z.y + 4, v, .8, 5, 2, 4.5); }
+  lift(g, PADS); this.body(g, w, u); const n = 1 + (u - end) * 28; if (n > 22) this.once('out', () => this.play('drop', .4, 1.1)); this.pond(g, fresh, this.seat, () => { if (u >= end && n < 121) this.clip(g, 'climb', n, z.x, z.y, z.s); if (n >= 121) this.frog(g, z.x, z.y, z.s, { lid: soft((u - sat - 1.1) / 2), low: .05 * soft((u - sat - 1.1) / 2.4) }); });
+  this.ready = u > sat + .4; this.say('later', u > sat + 2.6);
   // 10→11: a tap, a ring from its lily, and the same ring on the map
   if (v > .45) this.go('map', { ring: .45 }); }
 renderVals() { return { ...this.r, tap: this.tap }; }
@@ -272,14 +293,15 @@ renderVals() { return { ...this.r, tap: this.tap }; }
       if (v.currentTime === last) { still += dt; if (Math.floor(still / 600) > Math.floor((still - dt) / 600)) v.play().catch(() => {}); } else { still = 0; last = v.currentTime; }
       if (still > 2500 || now - t0 > 9000) { try { v.currentTime = Math.max(0, (v.duration || 4.06) - .05); } catch (e) {} v.pause(); said(); return; } requestAnimationFrame(w); }; requestAnimationFrame(w); };
   v.addEventListener('ended', said);
-  const tap = () => { if (!cm.hidden) { cm.hidden = true; return; } if (PAN.moved >= 8) { PAN.moved = 0; return; } if (st === 'gone') pond.tap(); else if (st === 'idle') leap(); else if (st === 'leap' && v.paused) v.play().catch(() => {}); else if (st === 'said' && performance.now() - saidAt > 1500) done(); };
+  const tap = e => { if (!cm.hidden) { cm.hidden = true; return; } if (PAN.moved >= 8) { PAN.moved = 0; return; } if (st === 'gone') { const b = stage.getBoundingClientRect(), k = b.width / 390; e && e.detail ? pond.onTap((e.clientX - b.left) / k, (e.clientY - b.top) / k) : pond.onTap(); } else if (st === 'idle') leap(); else if (st === 'leap' && v.paused) v.play().catch(() => {}); else if (st === 'said' && performance.now() - saidAt > 1500) done(); };
 
   buildLattice();
   // replay any one cut
   const cb = document.getElementById('cb'), cm = document.getElementById('cm'); let lily = 0;
   const play = { a() { clearTimeout(leave); st = 'said'; saidAt = performance.now(); wel.style.display = ''; wel.classList.remove('hint'); wel.classList.add('said'); try { v.pause(); v.currentTime = (v.duration || 4.06) - .05; } catch (e) {} leave = setTimeout(done, 1600); },
-    b() { pond.n = 0; pond.go('map', { ring: 3 }); pond.auto = 1.6; }, c() { pond.n = 0; pond.go('swim', { from: 60, x: .56 }); pond.auto = 1.2; }, d() { pond.n = 1 + lily++ % 6; pond.go('wait'); pond.auto = 1.6; },
-    e() { pond.n = lily++ % 7; pond.go('sit', { climb: true }); const E = 3.7 + 1.8 + 5 + 6.4 + .42 + .72 + 2.3 + 15.4; pond.at -= E; pond.did = { bell: 1, plop: 1, in: 1 }; pond.auto = E + 1.6; }, f() { pond.n = 1 + lily % 6; const k = pond.n - 1; lily++; pond.go('home', { k }); pond.at -= 12; pond.did = { out: 1 }; pond.auto = 13.6; } };
+    b() { set([], null); pond.go('map', { ring: 3 }); pond.auto = 1.6; }, c() { set([], null); pond.go('swim', { from: 60, x: .56 }); at(lily++ % 5, 1.2); }, d() { const k = lily++ % 7; set([k], -1); pond.go('wait'); at((k + 4) % 9, 2.4); }, g() { const k = lily++ % 5; set([k], -1); pond.go('wait'); at(pond.seat, 2.4); },
+    e() { set([], null); pond.k = lily++ % 9; pond.go('sit', { climb: true }); const E = 3.7 + 1.8 + 5 + 6.4 + .42 + .72 + 2.3 + 15.4; pond.at -= E; pond.did = { bell: 1, in: 1 }; pond.auto = E + 1.6; }, f() { const k = lily++ % 9; set([k], -1); pond.go('home', { k }); pond.at -= 14; pond.did = { out: 1 }; pond.auto = 15.6; } };
+  const set = (G, seat) => { pond.G = G; pond.seat = seat === -1 ? pond.rest(G[0]) : seat; pond.touch = null; pond.autoAt = null; }, at = (k, t) => { pond.auto = t; pond.autoAt = [SLOT[k].x, SLOT[k].y]; };
   cb.onclick = () => { cm.hidden = !cm.hidden; cb.setAttribute('aria-expanded', String(!cm.hidden)); };
   cm.querySelectorAll('button').forEach(b => b.onclick = () => { cm.hidden = true; cb.setAttribute('aria-expanded', 'false'); pond.wake(); assets.then(() => { PAN.x = PAN.y = PAN.vx = PAN.vy = 0; if (b.dataset.k !== 'a') { clearTimeout(leave); v.pause(); st = 'gone'; wel.style.display = 'none'; } play[b.dataset.k](); }, () => {}); });
   window.__pond = pond;
