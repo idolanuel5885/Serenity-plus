@@ -60,10 +60,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 #sheet:not(.on){box-shadow:none}
 #rw{position:absolute;inset:0;width:390px;height:844px}
 #card{position:absolute;left:0;right:0;top:400px;text-align:center;font-size:20px;letter-spacing:.2em;color:#2e2e2c;visibility:hidden}
-#cb{position:fixed;right:max(6px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top));min-width:64px;height:44px;border:0;background:none;color:#6b6b68;font:500 14px system-ui,sans-serif;cursor:pointer}
-#cm{position:fixed;right:10px;top:54px;width:min(300px,calc(100vw - 20px));padding:8px;border-radius:16px;background:#fff;box-shadow:0 6px 40px rgba(26,26,24,.14);font:15px/1.35 system-ui,sans-serif;color:#2b2620}
-#cm[hidden]{display:none}#cm button{display:flex;gap:12px;width:100%;min-height:44px;align-items:center;padding:6px 12px;border:0;border-radius:10px;background:none;font:inherit;color:inherit;text-align:right;cursor:pointer}
-#cm button:hover{background:#f1f5f8}#cm b{font-weight:600;color:#2f6f96;min-width:58px;white-space:nowrap}#cb:focus-visible,#cm button:focus-visible{outline:2px solid #2f6f96}
+#cb,#tb{position:fixed;right:max(6px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top));min-width:64px;height:44px;border:0;background:none;color:#6b6b68;font:500 14px system-ui,sans-serif;cursor:pointer}
+#cm,#tm{position:fixed;right:10px;top:54px;width:min(300px,calc(100vw - 20px));padding:8px;border-radius:16px;background:#fff;box-shadow:0 6px 40px rgba(26,26,24,.14);font:15px/1.35 system-ui,sans-serif;color:#2b2620}
+#cm[hidden],#tm[hidden]{display:none}#cm button,#tm button{display:flex;gap:12px;width:100%;min-height:44px;align-items:center;padding:6px 12px;border:0;border-radius:10px;background:none;font:inherit;color:inherit;text-align:right;cursor:pointer}
+#cm button:hover,#tm button:hover{background:#f1f5f8}#cm b,#tm b{font-weight:600;color:#2f6f96;min-width:58px;white-space:nowrap}#cb:focus-visible,#cm button:focus-visible,#tb:focus-visible,#tm button:focus-visible{outline:2px solid #2f6f96}
+#tb,#tm{display:none}.test #tb{display:block}.test #tm:not([hidden]){display:block}#tm p{margin:4px 12px 6px;color:#6b6b68;font-size:13px}
 </style>
 </head>
 <body>
@@ -81,6 +82,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 </div>
 <div data-r="cap" style="opacity: 0">
 <div style="position: absolute; left:0;top:776px;width:390px;text-align:center;font-size:15px;color:#6b6b68;letter-spacing:0.12em">tap a lily to meditate · 5 min</div>
+</div>
+<div data-r="waited" style="opacity: 0">
+<div style="position: absolute; left:0;top:760px;width:390px;text-align:center;font-size:17px;color:#2e2e2c;letter-spacing:0.1em">The pond waited for you.</div>
+<div style="position: absolute; left:0;top:790px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.12em">Nothing was lost.</div>
 </div>
 <div data-r="later" style="opacity: 0">
 <div style="position: absolute; left:0;top:776px;width:390px;text-align:center;font-size:15px;color:#6b6b68;letter-spacing:0.12em">Where will tomorrow’s lotus grow?</div>
@@ -105,6 +110,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 <button id="tap" type="button" aria-label="Tap the water"></button>
 <button id="cb" type="button" lang="he" aria-expanded="false" aria-controls="cm">קאטים</button>
 <div id="cm" dir="rtl" lang="he" hidden><button type="button" data-k="a"><b>1 ל־2</b><span>מהוולקאם למפה</span></button><button type="button" data-k="b"><b>2 ל־3</b><span>האגם נלחץ, ונכנסים</span></button><button type="button" data-k="c"><b>4 ל־5</b><span>על הטיפוס</span></button><button type="button" data-k="d"><b>יום 2+</b><span>בוחרים לילי, היא שוחה אליו</span></button><button type="button" data-k="g"><b>יום 2+</b><span>בוחרים את העלה שלה, על הנשימה</span></button><button type="button" data-k="e"><b>9 ל־10</b><span>על הצלילה, כל פעם מעלה אחר</span></button><button type="button" data-k="f"><b>10 ל־11</b><span>על האדווה</span></button></div>
+<button id="tb" type="button" lang="he" aria-expanded="false" aria-controls="tm">בדיקה</button>
+<div id="tm" dir="rtl" lang="he" hidden><p id="ts"></p><button type="button" data-t="1">היום הבא</button><button type="button" data-t="4">לדלג על שלושה ימים</button><button type="button" data-t="eight">בריכה עם שמונה לוטוסים</button><button type="button" data-t="new">להתחיל מחדש</button></div>
 <script>
 class DCLogic { constructor(p) { this.props = p || {}; } }
 // one soft ring on still water: three broken brush lines and a breath of blue where it began
@@ -134,7 +141,7 @@ function idle(g, t, every, amt) { for (let n = Math.max(0, Math.floor(t / every)
 function lift(g, pads) { g.globalCompositeOperation = 'destination-out'; for (const [x, y, rx, ry] of pads) { g.save(); g.translate(x, y); g.scale(1, ry / rx); const q = g.createRadialGradient(0, 0, rx * .8, 0, 0, rx); q.addColorStop(0, '#000'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, rx, 0, 7); g.fill(); g.restore(); } g.globalCompositeOperation = 'source-over'; }
 const META = {"climb":[[1,2997,1581,171,178,239,633,171,178],[2,548,1768,169,176,237,629,169,176],[3,1282,1768,177,175,236,626,177,175],[4,2397,1768,173,174,236,622,173,174],[5,3557,1768,169,171,235,619,169,171],[6,3884,1768,164,170,235,617,164,170],[7,0,1947,161,169,234,615,161,169],[8,163,1947,158,169,233,613,158,169],[9,478,1947,155,168,233,612,155,168],[10,323,1947,153,169,233,611,153,169],[11,3728,1768,154,171,232,610,154,171],[12,3066,1768,155,173,232,610,155,173],[13,2572,1768,158,174,232,610,158,174],[14,1461,1768,161,175,232,610,161,175],[15,719,1768,164,176,232,610,164,176],[16,2590,1581,171,179,231,610,171,179],[17,1586,1581,176,182,231,610,176,182],[18,3904,1389,181,185,230,609,181,185],[19,3858,1156,188,190,228,607,188,190],[20,1946,1156,201,205,224,601,201,205],[21,1358,1156,208,215,222,596,208,215],[22,0,1156,216,231,219,588,216,231],[23,0,890,235,264,203,571,235,264],[24,2716,0,242,289,191,549,242,289],[25,1908,0,243,311,183,526,243,311],[26,1170,0,237,322,180,511,237,322],[27,464,0,231,335,170,489,231,335],[28,0,0,230,339,164,479,230,339],[29,232,0,230,339,159,473,230,339],[30,697,0,231,335,153,467,231,335],[31,930,0,238,327,139,460,238,327],[32,1409,0,242,321,134,459,242,321],[33,1653,0,253,316,128,459,253,316],[34,2153,0,273,305,118,462,273,305],[35,2428,0,286,297,112,466,286,297],[36,2960,0,297,289,107,471,297,289],[37,3259,0,306,282,102,477,306,282],[38,2301,620,328,265,91,494,328,265],[39,1485,890,340,255,86,504,340,255],[40,2593,890,349,244,81,516,349,244],[41,3706,890,358,232,77,529,358,232],[42,978,1156,378,219,69,551,378,219],[43,218,1156,387,228,65,549,387,228],[44,2944,890,396,238,60,546,396,238],[45,1827,890,407,251,55,544,407,251],[46,1068,890,415,260,51,541,415,260],[47,1390,620,424,266,47,539,424,266],[48,2268,341,432,271,44,536,432,271],[49,457,341,446,276,37,532,446,276],[50,3567,0,451,277,33,530,451,277],[51,0,341,455,277,29,527,455,277],[52,905,341,461,274,23,525,461,274],[53,1368,341,464,273,20,524,464,273],[54,3034,341,468,270,16,523,468,270],[55,3504,341,471,268,13,523,471,268],[56,0,620,477,268,7,522,477,268],[57,908,620,480,267,4,522,480,267],[58,1816,620,483,266,1,522,483,266],[59,2631,620,484,265,0,522,484,265],[60,3117,620,406,265,0,521,406,265],[61,237,890,411,264,0,521,411,264],[62,650,890,416,263,0,521,416,263],[63,479,620,427,268,0,511,427,268],[64,1834,341,432,273,0,500,432,273],[65,2702,341,330,271,106,494,330,271],[66,3525,620,340,265,102,488,340,265],[67,2236,890,355,248,96,480,355,248],[68,3342,890,362,238,93,479,362,238],[69,607,1156,369,228,90,479,369,228],[70,1568,1156,376,213,87,481,376,213],[71,2149,1156,392,195,80,489,392,195],[72,3456,1156,400,191,76,495,400,191],[73,2646,1389,407,186,73,501,407,186],[74,2172,1581,416,180,68,509,416,180],[75,1164,1581,420,183,64,508,420,183],[76,0,1581,423,185,61,507,423,185],[77,892,1389,426,187,58,507,426,187],[78,1320,1389,432,187,52,509,432,187],[79,3055,1389,435,186,49,511,435,186],[80,452,1389,438,188,46,511,438,188],[81,1754,1389,441,187,43,513,441,187],[82,2197,1389,447,187,37,512,447,187],[83,0,1389,450,190,34,510,450,190],[84,2543,1156,453,193,31,506,453,193],[85,2998,1156,456,192,28,507,456,192],[86,3170,1581,462,178,22,519,462,178],[87,635,1947,465,167,19,507,465,167],[88,885,1768,395,176,18,499,395,176],[89,1764,1581,406,181,12,496,406,181],[90,3492,1389,410,186,11,492,410,186],[91,425,1581,417,185,7,494,417,185],[92,844,1581,318,184,109,496,318,184],[93,1624,1768,432,175,0,507,432,175],[94,1102,1947,313,167,122,516,313,167],[95,1417,1947,318,167,119,517,318,167],[96,1737,1947,323,167,116,518,323,167],[97,3223,1768,332,172,111,515,332,172],[98,2732,1768,332,174,108,514,332,174],[99,2058,1768,337,175,105,514,337,175],[100,0,1768,311,177,102,514,311,177],[101,3634,1581,312,178,102,514,312,178],[102,313,1768,233,177,106,514,233,177],[103,2763,1581,232,179,107,514,232,179],[104,2062,1947,163,123,176,514,163,123],[105,2227,1947,163,123,176,514,163,123],[106,2392,1947,163,123,176,514,163,123],[107,2557,1947,163,123,176,514,163,123],[108,2722,1947,163,123,176,514,163,123],[109,2887,1947,163,123,176,514,163,123],[110,3052,1947,163,123,176,514,163,123],[111,3217,1947,163,123,176,514,163,123],[112,3382,1947,163,123,176,514,163,123],[113,3547,1947,163,123,176,514,163,123],[114,3712,1947,163,123,176,514,163,123],[115,3877,1947,163,123,176,514,163,123],[116,0,2118,163,123,176,514,163,123],[117,165,2118,163,123,176,514,163,123],[118,330,2118,163,123,176,514,163,123],[119,495,2118,163,123,176,514,163,123],[120,660,2118,163,123,176,514,163,123]],"dive":[[20,1243,1063,261,197,176,513,163,123],[21,1506,1063,261,197,176,513,163,123],[22,608,1063,256,203,178,509,160,127],[23,787,839,250,214,186,500,156,134],[24,1842,487,219,290,203,453,137,181],[25,3698,0,208,363,205,407,130,227],[26,0,0,202,485,196,323,126,303],[27,476,0,246,464,173,281,154,290],[28,1022,0,285,443,162,258,178,277],[29,2224,0,339,403,153,231,212,252],[30,2943,0,357,379,152,222,223,237],[31,0,487,379,350,151,216,237,219],[32,995,487,406,310,151,211,254,194],[33,2971,487,437,245,154,209,273,153],[34,340,839,445,221,156,209,278,138],[35,1992,1063,451,192,158,210,282,120],[36,0,1271,458,163,161,217,286,102],[37,3397,1063,462,170,161,218,289,106],[38,3444,839,464,206,161,206,290,129],[39,3410,487,462,237,162,199,289,148],[40,2513,487,456,258,163,196,285,161],[41,2063,487,448,286,164,193,280,179],[42,1403,487,437,310,165,188,273,194],[43,381,487,418,349,167,188,261,218],[44,3302,0,394,378,169,192,246,236],[45,2565,0,376,400,169,201,235,250],[46,1876,0,346,424,173,219,216,265],[47,1309,0,320,438,175,241,200,274],[48,724,0,296,453,178,262,185,283],[49,204,0,270,466,178,290,169,291],[50,1631,0,243,435,180,329,152,272],[51,801,487,192,334,196,387,120,209],[52,1109,1063,132,199,195,444,110,166],[53,667,1271,166,148,187,487,138,123],[54,3861,1063,188,170,178,469,157,142],[55,2817,1063,206,184,172,458,172,153],[56,1769,1063,221,193,166,450,184,161],[57,866,1063,241,203,158,442,201,169],[58,0,1063,252,206,154,437,210,172],[59,2836,839,264,211,149,433,220,176],[60,1039,839,272,214,146,430,227,178],[61,1313,839,283,214,142,429,236,178],[62,2219,839,295,212,137,428,246,177],[63,1598,839,304,214,134,428,253,178],[64,1904,839,313,214,130,429,261,178],[65,2516,839,318,212,128,430,265,177],[66,0,839,338,222,120,435,282,185],[67,3102,839,340,209,120,435,283,174],[68,254,1063,352,204,115,440,293,170],[69,2445,1063,370,188,108,454,308,157],[70,3025,1063,370,176,108,453,308,147],[71,1233,1271,379,144,105,480,316,120],[72,2225,1271,239,126,129,497,199,105],[73,2684,1271,245,115,127,506,204,96],[74,2931,1271,210,104,127,516,175,87],[75,2466,1271,216,116,125,507,180,97],[76,2019,1271,204,127,136,499,170,106],[77,1808,1271,209,132,134,495,174,110],[78,1614,1271,192,140,150,489,160,117],[79,1035,1271,196,145,148,486,163,121],[80,835,1271,198,148,147,484,165,123],[81,460,1271,205,152,144,481,171,127]]};
 const SOUND = '/demo/art/snd.json', PADS = [[137.1, 650.2, 73.6, 17.3], [288.9, 625.5, 71.5, 16.8], [118.3, 490.8, 59.9, 14.1], [312.5, 484.5, 59.3, 13.9], [179.6, 401.2, 52.1, 12.2], [76.5, 345.9, 47.4, 11.1], [245.1, 315.8, 44.8, 10.5], [114.8, 211.7, 35.8, 8.4], [281.4, 158.8, 31.2, 7.3]], SLOT = [{"x": 137.1, "y": 651.2, "d": 1.002, "s": 0.5099}, {"x": 288.9, "y": 626.5, "d": 0.973, "s": 0.4951}, {"x": 118.3, "y": 491.8, "d": 0.815, "s": 0.4147}, {"x": 312.5, "y": 485.5, "d": 0.807, "s": 0.4109}, {"x": 179.6, "y": 402.2, "d": 0.709, "s": 0.3611}, {"x": 76.5, "y": 346.9, "d": 0.645, "s": 0.3281}, {"x": 245.1, "y": 316.8, "d": 0.609, "s": 0.3101}, {"x": 114.8, "y": 212.7, "d": 0.487, "s": 0.2479}, {"x": 281.4, "y": 159.8, "d": 0.425, "s": 0.2163}];
-const NAMES = ['map','enter','morrow','cap','later','c','iDive','iInk','iRise','iClimb','iFrog','iEyes','iPad','iReeds','iGreenA','iGreenB'];
+const NAMES = ['map','enter','morrow','cap','waited','later','c','iDive','iInk','iRise','iClimb','iFrog','iEyes','iPad','iReeds','iGreenA','iGreenB'];
 const clamp = v => Math.max(0, Math.min(1, v)), soft = p => { p = clamp(p); return p * p * (3 - 2 * p); }, mix = (a, b, p) => a + (b - a) * p;
 // five ink lotuses, one sheet: [sheet x, y, w, h, stem foot x, y in the crop, sheet px per clip px]
 const INK = [[0, 0, 907, 1091, 461.5, 1091.0, 4.831], [911, 0, 818, 1142, 479.5, 1142.0, 4.831], [1733, 0, 867, 1048, 471.0, 1048.0, 4.831], [2604, 0, 883, 1076, 479.5, 1076.0, 4.831], [3491, 0, 811, 1037, 461.5, 1037.0, 4.831]], INK_K = 1, INKV = [0, 3, 1, 4, 2, 1, 0, 2, 3];   // which lotus grows on which lily (fixed, so each flower keeps its face)
@@ -160,7 +167,23 @@ const CX = 284.4, CY = 608.6, NEAR = { x: 196, y: 640, s: .889 }, LOTUS = .8;
 const GROW = [[0, 32], [.7, 37], [1.5, 38], [3.2, 60], [3.9, 62], [6.1, 98], [7.1, 101], [8.5, 113], [9.7, 116], [12.7, 150], [15.2, 165]];
 // the pond on the map is the same pond from far away: the same nine lilies in the same places, only small. One rule sets every size, so the proportions hold
 const FAR = SLOT.map(o => ({ x: 200 + (o.x - 196) * 1.02, y: 536 + (o.y - 160) * .122, s: .108 + .077 * (o.y - 160) / 491, d: o.d }));
-const GREENS = (new URLSearchParams(location.search).get('green') || [Math.floor(Math.random() * 4), 4 + Math.floor(Math.random() * 5)].join()).split(',').map(Number);
+// the pond that lasts, kept in this browser. G: the lilies with a lotus, in order; days: the day each one grew; last: the day of the last sit; seat: where the frog rests; greens: the two green lilies
+// ?cuts (replaying single cuts) keeps nothing. ?test has a pond of its own, and a menu that moves the days
+const Q = new URLSearchParams(location.search), CUTS = Q.has('cuts'), TEST = !CUTS && Q.has('test'), KEY = TEST ? 'pond-demo-test' : 'pond-demo', WAITED = 3;
+let SKIP = 0; if (TEST) try { SKIP = +localStorage.getItem(KEY + '-skip') || 0; } catch (e) {}
+// a day runs from 4 in the morning to 4 in the morning, on this phone's clock. Days are numbered, so gaps are a subtraction
+const dayOf = ms => { const d = new Date(ms); if (d.getHours() < 4) d.setDate(d.getDate() - 1); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }, today = () => dayOf(Date.now() + SKIP * 864e5);
+const STORE = { mem: null,
+  raw() { if (CUTS) return null; try { return localStorage.getItem(KEY); } catch (e) { return null; } },
+  load() { let o = null; try { o = JSON.parse(this.raw()); } catch (e) {} o = o || this.mem || {}; const ok = k => Number.isInteger(k) && k >= 0 && k < 9;
+    const G = Array.isArray(o.G) ? o.G.filter((k, i, a) => ok(k) && a.indexOf(k) === i) : [], free = SLOT.map((_, k) => k).filter(k => !G.includes(k)), g = Array.isArray(o.greens) && o.greens.length === 2 && o.greens.every(ok) ? o.greens : null;
+    return { v: 1, G, days: Array.isArray(o.days) ? o.days : [], last: G.length && Number.isInteger(o.last) ? o.last : null, seat: G.length && free.length ? (free.includes(o.seat) ? o.seat : free[0]) : null, greens: g, when: o.when || null, asked: !!o.asked }; },
+  save(o) { this.mem = o; if (CUTS) return; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} },
+  set(o) { this.save(Object.assign(this.load(), o)); } };
+if (!STORE.load().greens) STORE.set({ greens: [Math.floor(Math.random() * 4), 4 + Math.floor(Math.random() * 5)] });
+// already sat today? (a day ahead counts too: someone who flew west)
+const satOn = (o, d) => o.last === d || o.last === d + 1;
+const GREENS = Q.get('green') ? Q.get('green').split(',').map(Number) : STORE.load().greens;
 const LEAVES = FAR.map(o => [o.x, o.y, 144 * o.s, 34 * o.s]), DAYS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 const persp = y => .216 + (y - 160) * .000598, REACH = 56, HEAVE = 54;   // the climb: the wide shot leaves at REACH, the close one picks it up two frames earlier
 // a closed path between the lilies and under them, and a small one on the map
@@ -180,9 +203,16 @@ constructor(p) { super(p); this.r = {}; NAMES.forEach(n => { this.r[n] = { curre
 now() { return (window.__clock ? window.__clock() : performance.now()) / 1000; }
 el(n) { return this.r[n].current; }
 componentDidMount() { this.D = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); const c = this.el('c'); c.width = 390 * this.D; c.height = 844 * this.D;
-  this.G = []; this.seat = null; this.k = 0; this.go('map'); this.loadSound(); const step = () => { requestAnimationFrame(step); this.frame(); }; step(); }
-go(phase, o) { this.phase = phase; this.at = this.now(); this.did = {}; this.tapAt = null; this.o = o || {}; this.ready = false; this.auto = null;
-  if (phase === 'swim' || phase === 'wait' || phase === 'home') this.life(true); else this.life(false, phase === 'sit' ? 2.2 : .5); }
+  this.G = []; this.seat = null; this.k = 0; this.enter(); this.loadSound(); const step = () => { requestAnimationFrame(step); this.frame(); }; step(); }
+// opening the pond: day one starts on the map; every other day the frog is on the lily where it rested, waking, or still asleep if today's lotus has grown
+enter(o) { const s = STORE.load(), d = today(); this.G = s.G.slice(); this.seat = s.seat; this.askedWhen = CUTS || s.asked; this.touch = this.drop = null; this.day = d; this.seen = STORE.raw(); PAN.x = PAN.y = PAN.vx = PAN.vy = 0;
+  if (!this.n) { this.go('map'); return; } if (this.n > 8 || satOn(s, d)) { this.go('asleep', o); return; } this.waited = d - s.last - 1 >= WAITED; this.go('wait', o); }
+// the bell has rung: today's lotus is kept at once, so closing the app now loses nothing. It belongs to the day the sit began
+keep(k) { if (CUTS) return; const s = STORE.load(); if (s.G.includes(k) || s.last === this.sitDay) return; s.G.push(k); s.days.push(this.sitDay); s.last = this.sitDay; s.seat = s.G.length < 9 ? this.rest(k) : null; STORE.save(s); this.seen = STORE.raw(); }
+// back from the background (a Home Screen app can sleep for days without reloading): a new day opens like a new day
+back() { const p = this.phase; if (CUTS || this.sheetOpen || !(p === 'map' || p === 'wait' || p === 'home' || p === 'asleep' || (p === 'sit' && this.did.keep)) || !STORE.load().G.length) return; if (today() !== this.day || STORE.raw() !== this.seen) this.enter(); }
+go(phase, o) { if (phase === 'sit') this.sitDay = today(); this.phase = phase; this.at = this.now(); this.did = {}; this.tapAt = null; this.o = o || {}; this.ready = false; this.auto = null;
+  if (phase === 'swim' || phase === 'wait' || phase === 'home' || phase === 'asleep') this.life(true); else this.life(false, phase === 'sit' ? 2.2 : .5); }
 clipBuf(n) { this.bufs = this.bufs || {}; if (!this.bufs[n]) this.bufs[n] = fetch(CLIPS + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => this.ac.decodeAudioData(b, ok, no))).catch(() => { delete this.bufs[n]; return null; }); return this.bufs[n]; }
 life(on, fade) { const L = this.loop = this.loop || { on: false, src: [], k: 0, last: null }; if (!this.ac) return;
   if (on) { if (L.on) return; L.on = true; if (!this.bus) { this.bus = this.ac.createGain(); this.bus.connect(this.ac.destination); } try { this.bus.gain.cancelScheduledValues(0); } catch (e) {} this.bus.gain.value = .62; clearTimeout(L.t); L.t = setTimeout(() => this.cycle(), 1500); return; }
@@ -191,7 +221,9 @@ cycle() { const L = this.loop; if (!L.on) return; const pool = SND.crickets.filt
   Promise.all([this.clipBuf(c), this.clipBuf(k)]).then(([bc, bk]) => { if (!L.on) return; if (!bc || !bk) { L.t = setTimeout(() => this.cycle(), 4000); return; }
     const play = (b, pan) => { if (this.ac.state !== 'running') this.ac.resume(); const x = this.ac.createBufferSource(); x.buffer = b; let n = x; if (this.ac.createStereoPanner) { const p = this.ac.createStereoPanner(); p.pan.value = pan; n.connect(p); n = p; } n.connect(this.bus); x.start(this.ac.currentTime + .03); L.src.push(x); x.onended = () => { L.src = L.src.filter(y => y !== x); }; };
     play(bc, Math.random() * .6 - .45); L.t = setTimeout(() => { if (!L.on) return; play(bk, Math.random() * .5 + .1); L.t = setTimeout(() => this.cycle(), (bk.duration + 1 + Math.random()) * 1000); }, (bc.duration + 2) * 1000); }); }
-async loadSound() { try { this.raw = await (await fetch(SOUND)).json(); } catch (e) { this.raw = null; } }
+async loadSound() { try { this.raw = await (await fetch(SOUND)).json(); } catch (e) { this.raw = null; }
+  // decode before the first tap: from day two that tap is already the choice of a lily, and its drop should be heard
+  try { const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, x = new C(1, 1, 44100), b = {}; for (const k of ['drop', 'bell']) b[k] = await x.decodeAudioData(Uint8Array.from(atob(this.raw[k]), c => c.charCodeAt(0)).buffer); this.buf = b; } catch (e) {} }
 async wake() { try { const C = window.AudioContext || window.webkitAudioContext; this.ac = this.ac || new C(); this.ac.resume(); if (this.buf || !this.raw) return; this.buf = {};
   for (const k of ['drop', 'bell']) { const b = atob(this.raw[k]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); this.buf[k] = await this.ac.decodeAudioData(u.buffer); } } catch (e) {} }
 play(k, vol, rate) { try { const b = this.buf && this.buf[k]; if (!b) return; const s = this.ac.createBufferSource(), v = this.ac.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; v.gain.value = vol; s.connect(v); v.connect(this.ac.destination); s.start(); } catch (e) {} }
@@ -201,14 +233,18 @@ free() { return SLOT.map((o, k) => k).filter(k => !this.G.includes(k)); }
 rest(k) { const o = SLOT[k], w = i => Math.hypot(SLOT[i].x - o.x, SLOT[i].y - o.y) + (Math.abs(SLOT[i].x - o.x) < 75 ? 140 : 0); return this.free().filter(i => i !== k).sort((a, b) => w(a) - w(b))[0]; }
 near(x, y, L) { return (L || this.free()).slice().sort((a, b) => Math.hypot(SLOT[a].x - x, SLOT[a].y - y) - Math.hypot(SLOT[b].x - x, SLOT[b].y - y))[0]; }
 once(k, f) { if (!this.did[k]) { this.did[k] = 1; f(); } }
+lotusAt(x, y) { return x === undefined ? -1 : this.G.findIndex(i => { const q = SLOT[i]; return Math.abs(x - q.x - ROOT(i)[0] * q.s) < 90 * q.s && y > q.y - 230 * q.s && y < q.y + 30 * q.s; }); }
+stir(i, t) { this.touch = { k: this.G[i], t }; this.play('drop', .2, 1.4); this.life(true); }
 onTap(x, y) { this.wake(); const t = this.now(), u = t - this.at, p = this.phase; if (this.tapAt !== null || this.sheetOpen) return;
   if (p === 'map' && Math.hypot(PAN.x, PAN.y) > 30) { PAN.glide = { x: PAN.x, y: PAN.y, t0: t }; PAN.vx = PAN.vy = 0; return; }
   if (p === 'map' && u > .4) this.tapAt = t;
   else if ((p === 'swim' || p === 'wait') && u > .4) { // choose where today's lotus will grow: the lily you touch, or the nearest free one. A lotus that is already there only sways
     if (x === undefined) { const o = this.seat === null ? [196, 640] : [SLOT[this.seat].x, SLOT[this.seat].y]; x = o[0]; y = o[1]; }
-    const k = this.near(x, y), o = SLOT[k], on = Math.abs(x - o.x) < 160 * o.s && Math.abs(y - o.y) < 46 * o.s, hit = on ? -1 : this.G.findIndex(i => { const q = SLOT[i]; return Math.abs(x - q.x - ROOT(i)[0] * q.s) < 90 * q.s && y > q.y - 230 * q.s && y < q.y + 30 * q.s; });
-    if (hit >= 0) { this.touch = { k: this.G[hit], t }; this.play('drop', .2, 1.4); return; } this.k = k; this.tapAt = t; }
-  else if (p === 'home' && this.ready && this.n === 1 && !this.askedWhen) { this.askedWhen = true; this.openWhen(() => { this.tapAt = this.now(); }); }      // day one: when tomorrow, keep the pond close; then the cut to the map
+    const k = this.near(x, y), o = SLOT[k], on = Math.abs(x - o.x) < 160 * o.s && Math.abs(y - o.y) < 46 * o.s, hit = on ? -1 : this.lotusAt(x, y);
+    if (hit >= 0) { this.stir(hit, t); return; } this.k = k; this.tapAt = t; }
+  else if (p === 'home' && this.ready && this.n === 1 && !this.askedWhen) { this.askedWhen = true; this.openWhen(() => { STORE.set({ asked: true }); this.tapAt = this.now(); }); }      // day one: when tomorrow, keep the pond close; then the cut to the map
+  else if (p === 'asleep' && u > .4) { if (this.n === 1 && !this.askedWhen) { this.askedWhen = true; this.openWhen(() => STORE.set({ asked: true })); return; }      // closed before the day-one questions: ask now
+    const hit = this.lotusAt(x, y); if (hit >= 0) { this.stir(hit, t); return; } if (x === undefined) { const o = SLOT[this.seat ?? 0]; x = o.x; y = o.y + 4; } this.drop = { x, y, t }; this.play('drop', .3, 1.2); this.life(true); }
   else if ((p === 'sit' || p === 'home') && this.ready) this.tapAt = t; }
 /* day one: when will you sit tomorrow, then keep the pond close (the steps for this phone) */
 openSheet(html, bind) { const el = document.getElementById('sheet'); el.innerHTML = html; bind(el); this.sheetOpen = true; document.body.classList.add('sheeton'); requestAnimationFrame(() => el.classList.add('on')); }
@@ -216,7 +252,7 @@ closeSheet() { document.getElementById('sheet').classList.remove('on'); setTimeo
 openWhen(next) { this.openSheet(`<h3>When will you sit tomorrow?</h3><p>Choosing a time makes it easier to keep.</p>
     <button class="opt" data-w="morning">Morning <span>around 7:30</span></button><button class="opt" data-w="midday">Midday <span>around 13:00</span></button>
     <button class="opt" data-w="evening">Evening <span>around 21:00</span></button><button class="opt quiet" data-w="later">I'll decide later</button>`,
-  el => el.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { this.when = b.dataset.w; try { localStorage.setItem('pond-demo-when', this.when); } catch (e) {} this.closeSheet(); setTimeout(() => standalone() ? next() : this.openKeep(next), 1000); })); }
+  el => el.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { this.when = b.dataset.w; STORE.set({ when: this.when }); this.closeSheet(); setTimeout(() => standalone() ? next() : this.openKeep(next), 1000); })); }
 openKeep(next, kind) { kind = kind || installKind(); const at = WHEN[this.when], why = `Add it to your Home Screen, and it can remind you ${at ? 'at ' + at : 'when the bud has risen'}.`;
   const SHARE = '<svg class="ic" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 2v12M6 6l4-4 4 4M4 10H3v10h14V10h-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const ADD = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 6.5v7M6.5 10h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
@@ -277,16 +313,17 @@ body(g, w, v) { if (v < 0 || v >= w.end) return; const X = w.h0 + v / w.T, q = (
 say(n, on) { this.el(n).style.opacity = on ? 1 : 0; }
 frame() { const t = this.now(), c = this.el('c'); if (!c) return; if (this.auto !== null && t - this.at > this.auto && this.tapAt === null) { this.auto = null; this.onTap(...(this.autoAt || [])); }
   const g = c.getContext('2d'), D = this.D; for (let i = 0; i < 3; i++) { const p = this.phase, a = this.at; g.setTransform(D, 0, 0, D, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 390, 844); g.imageSmoothingQuality = 'high';
-    this.el('map').style.visibility = p === 'map' ? 'visible' : 'hidden'; document.getElementById('card').style.visibility = p === 'card' ? 'visible' : 'hidden'; this.say('cap', (p === 'swim' || p === 'wait') && this.tapAt === null); this.say('later', false); document.getElementById('timer').style.opacity = 0;
+    this.el('map').style.visibility = p === 'map' ? 'visible' : 'hidden'; document.getElementById('card').style.visibility = p === 'card' ? 'visible' : 'hidden'; const w8 = p === 'wait' && this.waited && this.tapAt === null && t - a < 7; this.say('waited', w8); this.say('cap', (p === 'swim' || p === 'wait') && this.tapAt === null && !w8); this.say('later', false); document.getElementById('timer').style.opacity = 0;
     this[p](g, t - this.at, t); if (this.phase === p && this.at === a) break; } }      // a cut inside this frame: draw the new shot at once
 /* 2 · the map. The frog swims in the small pond. A tap presses that pond like a button; as it comes back, cut */
-map(g, u, t) { panStep(t); const v = this.tapAt === null ? -1 : t - this.tapAt, first = this.n === 0, k = v < 0 || !first ? 1 : v < .13 ? 1 - .075 * soft(v / .13) : .925 + .075 * soft((v - .13) / .2), px = 196, py = 572;
-  const mine = document.getElementById('mine'); if (mine) mine.style.transform = `scale(${k})`; this.say('enter', first); this.say('morrow', !first);
+map(g, u, t) { panStep(t); const v = this.tapAt === null ? -1 : t - this.tapAt, first = this.n === 0, k = v < 0 || (CUTS && !first) ? 1 : v < .13 ? 1 - .075 * soft(v / .13) : .925 + .075 * soft((v - .13) / .2), px = 196, py = 572;
+  const mine = document.getElementById('mine'); if (mine) mine.style.transform = `scale(${k})`; this.say('enter', first || !CUTS); this.say('morrow', !first && CUTS);
   g.save(); g.translate(PAN.x + px, PAN.y + py); g.scale(k, k); g.translate(-px, -py);
   if (first) { const T = 1.7, x = u / T + .56, D2 = 34, s = stroke(x) * D2; ring(g, 216, 594, u + (this.o.ring ?? .55), .3, 3, 2.2, 4.5); this.wake2(g, BASIN, x, D2, T, 1.5, .11); lift(g, LEAVES); this.dive(g, BASIN, s, .185, x, 3); this.far(g, 0, u); if (v >= 0) { this.once('press', () => this.play('drop', .55, 1.1)); ring(g, ...BASIN.at(s), v, .4, 5, 2.4, 3); }
     if (v > .33) { g.restore(); const h = aim(BASIN, s); let best = 0, b = 1e9; for (let q = 0; q < POOL.L; q += 6) { const P = POOL.at(q), a = Math.abs(Math.atan2(Math.sin(aim(POOL, q) - h), Math.cos(aim(POOL, q) - h))), w = a * 130 + Math.hypot(P[0] - 210, P[1] - 660) * .9; if (w < b) { b = w; best = q; } } this.go('swim', { from: best, x: x % 1 }); return; } }
   else { const full = this.n > 8, z = FAR[full ? this.k : this.seat]; if (this.o.ring !== undefined) ring(g, z.x, z.y + 2, u + this.o.ring, .3, 5, 2.4, 4.5); lift(g, LEAVES); if (full) this.dive(g, BASIN, stroke(u / 1.7) * 34, .185, u / 1.7, 3); this.far(g, 1, u);
-    if (v >= 0) { g.restore(); full ? location.reload() : this.go('card'); return; } }
+    if (v >= 0 && CUTS) { g.restore(); full ? location.reload() : this.go('card'); return; }
+    if (v >= 0) { this.once('press', () => this.play('drop', .55, 1.1)); ring(g, full ? 212 : z.x, full ? 590 : z.y + 2, v, .4, 5, 2.4, 3); } if (v > .33) { g.restore(); this.enter({ ring: .33 }); return; } }
   g.restore(); }
 far(g, some, u) { const last = this.G[this.G.length - 1]; for (let k = 8; k >= 0; k--) { const o = FAR[k], has = some && this.G.includes(k), lean = k === last ? this.sway(u, 7) : 0; if (has) this.grown(g, k, o, lean); this.leaf(g, k, o.x, o.y, o.s, .6 + .4 * o.d); if (has && !GREENS.includes(k)) this.grown(g, k, o, lean); if (some && k === this.seat && this.n < 9) this.frog(g, o.x, o.y, o.s, { lid: 1 }); } }
 /* between days: a plain white card, only in this cut */
@@ -306,11 +343,16 @@ wait(g, u, t) { const o = SLOT[this.seat], v = this.tapAt === null ? -1 : t - th
       if (step === 1 && e > 0) { g.save(); if (e < .32) { g.beginPath(); g.rect(-60, W[1] - 4 - 300 * clamp((e - .12) / .2), 520, 1200); g.clip(); } this.body(g, this.way, e); g.restore(); } });
     if (v < G0) this.frog(g, o.x, o.y, o.s, { lid, low: .2 * soft(v / G0) }); else if (v < hit + .12) this.leap(g, (v - G0) / AIR, o.x, o.y, o.s, W, 74 * o.s); return; }
   if (v >= 0) { this.once('tap', () => this.play('drop', .5, 1)); ring(g, o.x, o.y + 4, v, .8, 4, 1.8, 5); } lift(g, PADS); this.pond(g, null, this.seat, () => this.frog(g, o.x, o.y, o.s, { lid, low: v < 0 ? 0 : this.breath(v) })); if (v > 1.0) this.go('sit', { breath: .97 }); }
+/* today's lotus has grown: the frog sleeps on its lily until 4 in the morning. A touch only stirs the water. A full pond: it swims among the nine */
+asleep(g, u, t) { const full = this.n > 8, d = this.drop, o = full ? null : SLOT[this.seat]; idle(g, u + 3, 12, 1); if (d) ring(g, d.x, d.y, t - d.t, .7, 4, 1.9, 5); if (o && this.o.ring !== undefined) ring(g, o.x, o.y + 4, u + this.o.ring, .8, 5, 2, 4.5);
+  if (full) { const T = 1.6, x = u / T + .3, D2 = 88, s = stroke(x) * D2; this.wake2(g, POOL, x, D2, T, .9, .3); lift(g, PADS); this.dive(g, POOL, s, persp(POOL.at(s)[1]), x, 2); this.pond(g); return; }
+  lift(g, PADS); this.pond(g, null, this.seat, () => this.frog(g, o.x, o.y, o.s, { lid: 1, low: .05 })); this.say('later', u > .8); if (Math.floor(u) !== this.did.sec) { this.did.sec = Math.floor(u); if (!satOn(STORE.load(), today())) this.enter(); } }
 /* 5–9 · one shot, no cuts: it settles, closes its eyes, the bell, a small hop, the bud, the lotus */
 sit(g, u, t) { const { x: X, y: Y, s } = NEAR, N = this.props.sit ?? 5, e0 = this.o.climb ? 3.7 : .75, bell = e0 + 1.8 + N, hop = bell + 6.4, air = .72, plop = hop + .42 + air, born = plop + 2.3, v = u - born, W = [118, 702], E = [X + 88, Y + 74], k0 = this.k, root = ROOT(k0), RX = X + root[0] * s, RY = Y + root[1] * s;
   for (let i = -1; i < u / 4.6; i++) { const a = u - i * 4.6; if (a < 10) ring(g, X + (i & 1 ? 10 : -6), Y + 34, a, 1.05, (i + 9) % 7 + 1, .75, 10); }
   if (!this.o.climb) ring(g, X, Y + 6, u + .97, 1.5, 4, 1.5, 5); if (u > plop - .2) { ring(g, W[0], W[1], u - plop + .2, .8, 5, 2.4, 5.5); ring(g, W[0], W[1], u - plop - .2, .5, 6, 1.7, 4); }
   if (v > -.9) for (let i = 0; i < 2; i++) ring(g, RX, RY - 9, v + .9 - i * .7, .4, 8 + i, 1.5, 3); if (v > 4.2) ring(g, E[0], E[1], v - 4.2, .5, 4, 1.3, 4); lift(g, [[X, Y - 1, 128, GREENS.includes(k0) ? 38 : 30]]);
+  if (u >= bell) this.once('keep', () => this.keep(k0));
   const push = u > hop + .42 ? 4 * Math.exp(-3 * (u - hop - .42)) * Math.sin(11 * (u - hop - .42)) : 0; this.leaf(g, k0, X, Y + push, s, 1);
   const n = HEAVE + u * 27; if (this.o.climb && n < 121) this.clip(g, 'climb', n, X, Y, s);
   else if (u < hop + .42) { if (u >= bell) this.once('bell', () => this.play('bell', .9)); const lid = u < bell ? soft((u - e0) / 1.7) : 1 - soft((u - bell - 1.1) / 2.4) + this.blink(u, bell + 4.9), low = (this.o.climb ? 0 : this.breath(u + this.o.breath)) + .2 * soft((u - hop) / .34); this.frog(g, X, Y, s, { lid, low }); }
@@ -326,7 +368,7 @@ sit(g, u, t) { const { x: X, y: Y, s } = NEAR, N = this.props.sit ?? 5, e0 = thi
 /* 10 · back in the pond. The same ring, at the same lily: it swims out from exactly where it went under, climbs onto a free lily, and closes its eyes. The day is over */
 home(g, u, t) { const k = this.o.k, o = SLOT[k], a = [o.x + 99 * o.s, o.y + 83 * o.s], v = this.tapAt === null ? -1 : t - this.tapAt, rx = o.x + ROOT(k)[0] * o.s, ry = o.y + (ROOT(k)[1] + 5) * o.s; ring(g, a[0], a[1], u + .36, .55, 6, 2, 4.5); for (let i = 0; i < 3; i++) ring(g, rx, ry, u - .5 - i * 1.5, .75 * (.5 + o.s), i + 3, 1.7, 5); const fresh = { k, lean: this.sway(u, 9) };
   if (this.seat === null) { if (!this.did.way) { this.did.way = 1; const J = 700, b = POOL.at(J), h = aim(POOL, J), c = curve(a, [a[0] - 30, a[1] + 60], [b[0] - Math.cos(h) * 90, b[1] - Math.sin(h) * 90], b); this.way = { at: q => q <= c.L - 2 ? c.at(Math.max(0, q)) : POOL.at(J + q - c.L) }; }
-    const x = u / 1.6 + .5; this.sq = u ? this.sq + (stroke(x) - stroke(this.px)) * 172 * persp(this.way.at(this.sq)[1]) : 0; this.px = x; const s = this.sq; lift(g, PADS); this.dive(g, this.way, s, persp(this.way.at(s)[1]), x, 2); this.pond(g, fresh); this.ready = u > 6; if (v > 0) this.go('map', {}); return; }
+    const x = Math.max(0, u) / 1.6 + .5; if (!this.did.sw) { this.did.sw = 1; this.sq = 0; this.px = x; } this.sq += (stroke(x) - stroke(this.px)) * 172 * persp(this.way.at(this.sq)[1]); this.px = x; const s = this.sq; lift(g, PADS); this.dive(g, this.way, s, persp(this.way.at(s)[1]), x, 2); this.pond(g, fresh); this.ready = u > 6; if (v > 0) this.go('map', {}); return; }
   const z = SLOT[this.seat]; if (!this.did.way) { this.did.way = 1; this.way = this.route(a, z.x > o.x ? .55 : 2.6, .5, this.seat, 1.5); } const w = this.way, end = w.end, sat = end + 119 / 28; this.wakes(g, w, u);
   if (u > sat) idle(g, u - sat + 3, 12, 1); if (v >= 0) { this.once('tap', () => this.play('drop', .5, 1)); ring(g, z.x, z.y + 4, v, .8, 5, 2, 4.5); }
   lift(g, PADS); this.body(g, w, u); const n = 1 + (u - end) * 28; if (n > 22) this.once('out', () => this.play('drop', .4, 1.1)); this.pond(g, fresh, this.seat, () => { if (u >= end && n < 121) this.clip(g, 'climb', n, z.x, z.y, z.s); if (n >= 121) this.frog(g, z.x, z.y, z.s, { lid: soft((u - sat - 1.1) / 2), low: .05 * soft((u - sat - 1.1) / 2.4) }); });
@@ -344,7 +386,7 @@ renderVals() { return { ...this.r, tap: this.tap }; }
   const one = i => i.decode ? i.decode().catch(() => new Promise((ok, no) => { if (i.complete) return i.naturalWidth ? ok() : no(); i.onload = ok; i.onerror = no; })) : Promise.resolve();
 
   // the welcome: a tap, the leap, the plop with the splash, the name, then the map
-  const wel = document.getElementById('wel'), v = document.getElementById('wv'); let st = 'idle', saidAt = 0, leave = 0;
+  const wel = document.getElementById('wel'), v = document.getElementById('wv'); const again = !CUTS && STORE.load().G.length > 0; let st = again ? 'gone' : 'idle', saidAt = 0, leave = 0; if (again) wel.style.display = 'none';      // the welcome is for a pond with no lotus yet; after that, straight to the pond
   const said = () => { if (st !== 'leap') return; st = 'said'; saidAt = performance.now(); wel.classList.add('said'); leave = setTimeout(done, 5500); };
   // 1→2: a new ring opens where it went in, and in the middle of it, cut to the same ring on the map
   const rw = document.getElementById('rw').getContext('2d'), done = () => { if (st !== 'said') return; st = 'going'; clearTimeout(leave); assets.then(() => { const t0 = performance.now(); pond.play('drop', .4, 1.1); const w = now => { const a = (now - t0) / 1000; rw.setTransform(2, 0, 0, 2, 0, 0); rw.clearRect(0, 0, 390, 844);
@@ -355,9 +397,9 @@ renderVals() { return { ...this.r, tap: this.tap }; }
       if (v.currentTime === last) { still += dt; if (Math.floor(still / 600) > Math.floor((still - dt) / 600)) v.play().catch(() => {}); } else { still = 0; last = v.currentTime; }
       if (still > 2500 || now - t0 > 9000) { try { v.currentTime = Math.max(0, (v.duration || 4.06) - .05); } catch (e) {} v.pause(); said(); return; } requestAnimationFrame(w); }; requestAnimationFrame(w); };
   v.addEventListener('ended', said);
-  const tap = e => { if (!cm.hidden) { cm.hidden = true; return; } if (PAN.moved >= 8) { PAN.moved = 0; return; } if (st === 'gone') { const b = stage.getBoundingClientRect(), k = b.width / 390; e && e.detail ? pond.onTap((e.clientX - b.left) / k, (e.clientY - b.top) / k) : pond.onTap(); } else if (st === 'idle') leap(); else if (st === 'leap' && v.paused) v.play().catch(() => {}); else if (st === 'said' && performance.now() - saidAt > 1500) done(); };
+  const tap = e => { if (!cm.hidden) { cm.hidden = true; return; } if (!tm.hidden) { tm.hidden = true; tb.setAttribute('aria-expanded', 'false'); return; } if (PAN.moved >= 8) { PAN.moved = 0; return; } if (st === 'gone') { const b = stage.getBoundingClientRect(), k = b.width / 390; e && e.detail ? pond.onTap((e.clientX - b.left) / k, (e.clientY - b.top) / k) : pond.onTap(); } else if (st === 'idle') leap(); else if (st === 'leap' && v.paused) v.play().catch(() => {}); else if (st === 'said' && performance.now() - saidAt > 1500) done(); };
 
-  document.body.classList.toggle('film', !new URLSearchParams(location.search).has('cuts'));
+  document.body.classList.toggle('film', !CUTS); document.body.classList.toggle('test', TEST);
   buildLattice();
   // replay any one cut
   const cb = document.getElementById('cb'), cm = document.getElementById('cm'); let lily = 0;
@@ -367,6 +409,11 @@ renderVals() { return { ...this.r, tap: this.tap }; }
   const set = (G, seat) => { pond.G = G; pond.seat = seat === -1 ? pond.rest(G[0]) : seat; pond.touch = null; pond.askedWhen = true; pond.autoAt = null; }, at = (k, t) => { pond.auto = t; pond.autoAt = [SLOT[k].x, SLOT[k].y]; };
   cb.onclick = () => { cm.hidden = !cm.hidden; cb.setAttribute('aria-expanded', String(!cm.hidden)); };
   cm.querySelectorAll('button').forEach(b => b.onclick = () => { cm.hidden = true; cb.setAttribute('aria-expanded', 'false'); pond.wake(); assets.then(() => { PAN.x = PAN.y = PAN.vx = PAN.vy = 0; if (b.dataset.k !== 'a') { clearTimeout(leave); v.pause(); st = 'gone'; wel.style.display = 'none'; } play[b.dataset.k](); }, () => {}); });
+  // ?test: move the days. Each step reloads the page, as if the app was opened on that day
+  const tb = document.getElementById('tb'), tm = document.getElementById('tm');
+  tb.onclick = () => { const s = STORE.load(); document.getElementById('ts').textContent = `לוטוסים: ${s.G.length} · ${s.last === null ? 'עוד לא הייתה ישיבה' : satOn(s, today()) ? 'היום כבר הייתה ישיבה' : `ימים מאז הישיבה האחרונה: ${today() - s.last}`}`; tm.hidden = !tm.hidden; tb.setAttribute('aria-expanded', String(!tm.hidden)); };
+  tm.querySelectorAll('button').forEach(b => b.onclick = () => { const k = b.dataset.t; try { if (k === 'new') { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '-skip'); } else if (k === 'eight') { const d = today(); STORE.set({ G: [0, 1, 2, 3, 4, 5, 6, 7], days: [8, 7, 6, 5, 4, 3, 2, 1].map(i => d - i), last: d - 1, seat: 8, asked: true }); } else localStorage.setItem(KEY + '-skip', SKIP + +k); } catch (e) {} location.reload(); });
+  const back = () => { if (!document.hidden && st === 'gone' && pond.phase) pond.back(); }; document.addEventListener('visibilitychange', back); addEventListener('pageshow', back);
   window.__pond = pond;
   // drag the map: the stage is scaled, so moves are measured in its own pixels; a drag is never a tap
   const tapEl = document.getElementById('tap'), scaleK = () => stage.getBoundingClientRect().width / 390;
@@ -378,7 +425,7 @@ renderVals() { return { ...this.r, tap: this.tap }; }
   const assets = Promise.all([...document.querySelectorAll('#stage img')].map(one)), first = new Image(); first.src = v.poster;
   assets.then(() => pond.componentDidMount(), () => { document.getElementById('wait').style.display = 'none'; document.getElementById('lost').style.display = 'block'; });
   const open = () => { document.body.classList.add('ready'); document.getElementById('tap').addEventListener('click', tap); setTimeout(() => { if (st === 'idle') wel.classList.add('hint'); }, 1500); };
-  one(first).then(open, open);
+  again ? assets.then(open, () => {}) : one(first).then(open, open);
 })();
 </script>
 </body>
