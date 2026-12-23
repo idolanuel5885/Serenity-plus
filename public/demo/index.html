@@ -9,10 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Pond demo">
 <link rel="apple-touch-icon" href="/flow/apple-touch-icon.png">
-<link rel="manifest" href="/demo/manifest.webmanifest">
-<script>if(/[?&]test/.test(location.search)){document.querySelector('link[rel=manifest]').href='/demo/manifest-test.webmanifest';document.querySelector('meta[name=apple-mobile-web-app-title]').content='Pond test';}</script>
+<script>window.PONDTEST=/^\/pondtest/.test(location.pathname)||/[?&]test/.test(location.search);document.write('<link rel="manifest" href="/demo/manifest'+(PONDTEST?'-test':'')+'.webmanifest"><meta name="apple-mobile-web-app-title" content="'+(PONDTEST?'Pond test':'Pond demo')+'">');if(PONDTEST)document.title='Pond test';</script>
 <script>addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;});</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&display=swap">
 <style>
@@ -66,8 +64,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 #cm[hidden],#tm[hidden]{display:none}#cm button,#tm button{display:flex;gap:12px;width:100%;min-height:44px;align-items:center;padding:6px 12px;border:0;border-radius:10px;background:none;font:inherit;color:inherit;text-align:right;cursor:pointer}
 #cm button:hover,#tm button:hover{background:#f1f5f8}#cm b,#tm b{font-weight:600;color:#2f6f96;min-width:58px;white-space:nowrap}#cb:focus-visible,#cm button:focus-visible,#tb:focus-visible,#tm button:focus-visible{outline:2px solid #2f6f96}
 #tb,#tm{display:none}.test #tb{display:block}.test #tm:not([hidden]){display:block}#tm p{margin:4px 12px 6px;color:#6b6b68;font-size:13px}
-#len{border-bottom:1px dotted #9a9a96;padding-bottom:2px}
-#sheet .lens{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 10px}#sheet .lens .opt{justify-content:center;margin:0;padding:0;gap:4px}#sheet .lens .opt span{font-size:12px}#sheet .lens .now{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#pick{position:absolute;z-index:4;left:0;right:0;top:738px;text-align:center;visibility:hidden}.picking #pick{visibility:visible}.picking #tap{pointer-events:none}
+#pick p{margin:0 0 6px;font-size:15px;letter-spacing:.12em;color:#6b6b68}#pick div{display:flex;justify-content:center}
+#pick button{width:46px;height:50px;padding:0;border:0;background:none;font:400 20px "Shippori Mincho",Georgia,serif;color:#2e2e2c;cursor:pointer;border-radius:50%}#pick button.now{box-shadow:inset 0 0 0 1.5px #9cc4dd}#pick button:focus-visible{outline:2px solid #2F6FD6}#pick small{font-size:12px;color:#6b6b68}
 #tl{direction:ltr;text-align:left;font:11px/1.5 ui-monospace,Menlo,monospace;color:#2b2620;max-height:45vh;overflow:auto;padding:4px 12px;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 </style>
 </head>
@@ -85,7 +84,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 <div id="home">back to your pond</div>
 </div>
 <div data-r="cap" style="opacity: 0">
-<div style="position: absolute; left:0;top:776px;width:390px;text-align:center;font-size:15px;color:#6b6b68;letter-spacing:0.12em">tap a lily to meditate · <span id="len">5 min</span></div>
+<div style="position: absolute; left:0;top:776px;width:390px;text-align:center;font-size:15px;color:#6b6b68;letter-spacing:0.12em">tap a lily to meditate</div>
 </div>
 <div data-r="waited" style="opacity: 0">
 <div style="position: absolute; left:0;top:760px;width:390px;text-align:center;font-size:17px;color:#2e2e2c;letter-spacing:0.1em">The pond waited for you.</div>
@@ -95,8 +94,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 <div style="position: absolute; left:0;top:776px;width:390px;text-align:center;font-size:15px;color:#6b6b68;letter-spacing:0.12em">end the sit</div>
 </div>
 <div data-r="later" style="opacity: 0">
-<div style="position: absolute; left:0;top:776px;width:390px;text-align:center;font-size:15px;color:#6b6b68;letter-spacing:0.12em">Where will tomorrow’s lotus grow?</div>
+<div style="position: absolute; left:0;top:760px;width:390px;text-align:center;font-size:17px;color:#2e2e2c;letter-spacing:0.1em">Today’s lotus has opened.</div>
+<div style="position: absolute; left:0;top:790px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.12em">The next one grows tomorrow.</div>
 </div>
+<div id="pick"></div>
 <div id="timer" aria-live="off"></div>
 <div id="card"></div>
 <div id="sheet" role="dialog" aria-modal="false"></div>
@@ -176,7 +177,7 @@ const GROW = [[0, 32], [.7, 37], [1.5, 38], [3.2, 60], [3.9, 62], [6.1, 98], [7.
 const FAR = SLOT.map(o => ({ x: 200 + (o.x - 196) * 1.02, y: 536 + (o.y - 160) * .122, s: .108 + .077 * (o.y - 160) / 491, d: o.d }));
 // the pond that lasts, kept in this browser. G: the lilies with a lotus, in order; days: the day each one grew; last: the day of the last sit; seat: where the frog rests; greens: the two green lilies
 // ?cuts (replaying single cuts) keeps nothing. ?test has a pond of its own, and a menu that moves the days
-const Q = new URLSearchParams(location.search), CUTS = Q.has('cuts'), TEST = !CUTS && Q.has('test'), KEY = TEST ? 'pond-demo-test' : 'pond-demo', WAITED = 3;
+const Q = new URLSearchParams(location.search), CUTS = Q.has('cuts'), TEST = !CUTS && window.PONDTEST, KEY = TEST ? 'pond-demo-test' : 'pond-demo', WAITED = 3;
 let SKIP = 0; if (TEST) try { SKIP = +localStorage.getItem(KEY + '-skip') || 0; } catch (e) {}
 // a day runs from 4 in the morning to 4 in the morning, on this phone's clock. Days are numbered, so gaps are a subtraction
 const dayOf = ms => { const d = new Date(ms); if (d.getHours() < 4) d.setDate(d.getDate() - 1); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }, today = () => dayOf(Date.now() + SKIP * 864e5);
@@ -233,17 +234,21 @@ el(n) { return this.r[n].current; }
 componentDidMount() { this.D = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); const c = this.el('c'); c.width = 390 * this.D; c.height = 844 * this.D;
   this.G = []; this.seat = null; this.k = 0; this.mend(); this.enter(); this.setLen(); this.loadSound(); let last = 0; const step = () => { requestAnimationFrame(step); const q = performance.now(); if (this.still && q - last < 48) return; last = q; this.frame(); }; step();      // eyes closed: 20 pictures a second are enough, and the phone stays cool
   if (!CUTS) BELL.el().addEventListener('timeupdate', () => this.beat()); }
-setLen(n) { if (n) STORE.set({ len: n }); this.len = CUTS ? 300 : STORE.load().len; document.getElementById('len').textContent = lenText(this.len); BELL.ready(this.len); }
-openLen() { this.openSheet(`<h3>How long will you sit?</h3><div class="lens">${LENS.map(n => `<button class="opt${n === this.len ? ' now' : ''}" data-n="${n}">${n < 60 ? n : n / 60}<span>${n < 60 ? 'sec' : 'min'}</span></button>`).join('')}</div>`, el => el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { this.setLen(+b.dataset.n); this.closeSheet(); })); }
+setLen(n) { if (n) STORE.set({ len: n }); this.len = CUTS ? 300 : STORE.load().len; BELL.ready(this.len); }
+// the frog is on the lily and looks at you: how long? Touching a number is the beginning; the last one is ringed
+ask4(on) { const c = document.body.classList; if (c.contains('picking') === on) return; c.toggle('picking', on); if (!on) return; const el = document.getElementById('pick'); el.innerHTML = `<p>how many minutes?</p><div>${LENS.map(n => `<button type="button" data-n="${n}"${n === this.len ? ' class="now"' : ''} aria-label="${lenText(n)}">${n < 60 ? n + '<small>s</small>' : n / 60}</button>`).join('')}</div>`;
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { if (this.phase !== 'sit' || this.run) return; this.wake(); this.setLen(+b.dataset.n); this.begin(this.k); }); }
 /* the sit that is running: k the lily, N its seconds, t0 when its silence began (wall clock), day the day it belongs to, rung once the bell has rung */
-begin(k) { if (CUTS) return; const N = this.len; this.run = { k, N, day: today(), t0: Date.now(), saved: 0, set: false, rung: false }; this.ask = null; this.sitDay = this.run.day; STORE.set({ sit: { k, N, day: this.run.day, at: 0 } }); LOG.add('--- sit, ' + lenText(N) + (standalone() ? ', Home Screen' : ', browser')); BELL.start(N); SCREEN.want = true; SCREEN.keep(); }
+begin(k) { if (CUTS) return; const N = this.len; this.run = { k, N, day: today(), t0: Date.now(), saved: 0, set: false, rung: false }; this.ask = null; this.sitDay = this.run.day; STORE.set({ sit: { k, N, day: this.run.day, at: 0 } }); LOG.add('--- sit, ' + lenText(N) + (standalone() ? ', Home Screen' : ', browser')); BELL.start(N); SCREEN.want = true; SCREEN.keep(); this.o.began = this.now() - this.at; this.play('drop', .35, 1.1); this.ask4(false); }
+// when its eyes begin to close, on the clock of the shot
+e0() { return CUTS || this.o.woke ? (this.o.climb ? 3.7 : .75) : this.o.began === undefined ? 1e9 : this.o.began + .5; }
 // called by the sound itself, also with the phone locked
 beat() { const r = this.run, a = BELL.a; if (!r || r.rung || !BELL.on) return; const c = a.currentTime; if (c >= r.N - .05 && (r.set || document.hidden)) { LOG.add('bell, from the file' + (document.hidden ? ', screen off' : '') + ', ' + ((Date.now() - r.t0) / 1000 - r.N).toFixed(1) + ' s off'); this.rung(); } else if (Date.now() - r.saved > 4000) { r.saved = Date.now(); STORE.set({ sit: { k: r.k, N: r.N, day: r.day, at: c } }); } }
 rung() { const r = this.run; if (!r || r.rung) return; r.rung = true; this.keep(r.k); }
 // the bell on screen: the file rings it. If the phone stopped the file, ring it here
 strike() { const r = this.run, a = BELL.a; if (this.o.woke) return; if (!r) { this.play('bell', .9); return; } if (!r.rung && (a.paused || a.currentTime < r.N - 1.5)) { LOG.add('bell, from the page (the file had stopped)'); BELL.stop(); this.play('bell', .9); } else if (!r.rung) LOG.add('bell, from the file, screen on, ' + (a.currentTime - r.N).toFixed(1) + ' s apart'); this.rung(); }
 // where the picture stands: x seconds into the silence, or just after the bell
-sitAt(x, woke) { const N = this.run ? this.run.N : 5; if (this.phase !== 'sit' || woke) this.go('sit', { climb: true, N, woke }); const e0 = this.o.climb ? 3.7 : .75; this.tapAt = null; this.at = this.now() - (e0 + 1.8 + (woke ? N + .8 : x)); this.did.shut = 1; }
+sitAt(x, woke) { const N = this.run ? this.run.N : 5; if (woke) this.go('sit', { climb: true, N, woke }); this.tapAt = null; this.at = this.now() - (this.e0() + 1.8 + (woke ? N + .8 : x)); this.did.shut = 1; }
 hid() { const r = this.run; if (r) { r.was = this.phase === 'sit' && this.did.bell ? 'after' : 'before'; LOG.add('screen off, or left the app'); } }
 // back in front of the sit: the page's clock had stopped, so ask the wall clock
 resume() { const r = this.run, a = BELL.a, el = (Date.now() - r.t0) / 1000; LOG.add('back, ' + el.toFixed(0) + ' s in' + (r.rung ? ', bell already rung' : '')); try { this.ac && this.ac.resume(); } catch (e) {} if (SCREEN.want) SCREEN.keep(); if (r.was === 'after') return; r.set = true;
@@ -259,7 +264,7 @@ enter(o) { const s = STORE.load(), d = today(); this.G = s.G.slice(); this.seat 
 keep(k) { if (CUTS) return; const s = STORE.load(); if (s.G.includes(k) || s.last === this.sitDay) return; s.sit = null; s.unseen = k; s.G.push(k); s.days.push(this.sitDay); s.last = this.sitDay; s.seat = s.G.length < 9 ? this.rest(k) : null; STORE.save(s); }
 // back from the background (a Home Screen app can sleep for days without reloading): a new day opens like a new day
 back() { const p = this.phase; if (this.run) { if (!(this.run.was === 'after' && today() !== this.day)) { this.resume(); return; } this.run = null; BELL.stop(); } if (CUTS || this.sheetOpen || !(p === 'map' || p === 'wait' || p === 'home' || p === 'asleep' || (p === 'sit' && this.did.keep)) || !STORE.load().G.length) return; if (today() !== this.day || STORE.raw() !== STORE.seen) this.enter(); }
-go(phase, o) { this.still = false; this.phase = phase; this.at = this.now(); this.did = {}; this.tapAt = null; this.o = o || {}; this.ready = false; this.auto = null;
+go(phase, o) { this.still = false; this.ask4(false); this.phase = phase; this.at = this.now(); this.did = {}; this.tapAt = null; this.o = o || {}; this.ready = false; this.auto = null;
   if (phase === 'swim' || phase === 'wait' || phase === 'home' || phase === 'asleep') this.life(true); else this.life(false, phase === 'sit' ? 2.2 : .5); }
 clipBuf(n) { this.bufs = this.bufs || {}; if (!this.bufs[n]) this.bufs[n] = fetch(CLIPS + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => this.ac.decodeAudioData(b, ok, no))).catch(() => { delete this.bufs[n]; return null; }); return this.bufs[n]; }
 life(on, fade) { const L = this.loop = this.loop || { on: false, src: [], k: 0, last: null }; if (!this.ac) return;
@@ -286,11 +291,10 @@ stir(i, t) { this.touch = { k: this.G[i], t }; this.play('drop', .2, 1.4); this.
 onTap(x, y) { this.wake(); const t = this.now(), u = t - this.at, p = this.phase; if (this.tapAt !== null || this.sheetOpen) return;
   if (p === 'map' && Math.hypot(PAN.x, PAN.y) > 30) { PAN.glide = { x: PAN.x, y: PAN.y, t0: t }; PAN.vx = PAN.vy = 0; return; }
   if (p === 'map' && u > .4) this.tapAt = t;
-  else if ((p === 'swim' || p === 'wait') && u > .4 && y > 748 && this.el('cap').style.opacity === '1') this.openLen();
   else if ((p === 'swim' || p === 'wait') && u > .4) { // choose where today's lotus will grow: the lily you touch, or the nearest free one. A lotus that is already there only sways
     if (x === undefined) { const o = this.seat === null ? [196, 640] : [SLOT[this.seat].x, SLOT[this.seat].y]; x = o[0]; y = o[1]; }
     const k = this.near(x, y), o = SLOT[k], on = Math.abs(x - o.x) < 160 * o.s && Math.abs(y - o.y) < 46 * o.s, hit = on ? -1 : this.lotusAt(x, y);
-    if (hit >= 0) { this.stir(hit, t); return; } this.k = k; this.tapAt = t; this.begin(k); }
+    if (hit >= 0) { this.stir(hit, t); return; } this.k = k; this.tapAt = t; }
   else if (p === 'home' && this.ready && this.n === 1 && !this.askedWhen) { this.askedWhen = true; this.openWhen(() => { STORE.set({ asked: true }); this.tapAt = this.now(); }); }      // day one: when tomorrow, keep the pond close; then the cut to the map
   else if (p === 'asleep' && u > .4) { if (this.n === 1 && !this.askedWhen) { this.askedWhen = true; this.openWhen(() => STORE.set({ asked: true })); return; }      // closed before the day-one questions: ask now
     const hit = this.lotusAt(x, y); if (hit >= 0) { this.stir(hit, t); return; } if (x === undefined) { const o = SLOT[this.seat ?? 0]; x = o.x; y = o.y + 4; } this.drop = { x, y, t }; this.play('drop', .3, 1.2); this.life(true); }
@@ -361,7 +365,7 @@ route(a, h, h0, k, T, deep) { const z = SLOT[k], d = [z.x + (276 - CX) * z.s, z.
 wakes(g, w, v) { const X = w.h0 + v / w.T; for (let i = 0; i < w.N; i++) if (X > i + .56 && i + .56 > w.h0) { const p = w.c.at(Math.max(0, stroke(i + .3) - stroke(w.h0)) * w.D); ring(g, p[0], p[1], (X - i - .56) * w.T, .3, i + 2, .9, 3.4); } }
 body(g, w, v) { if (v < 0 || v >= w.end) return; const X = w.h0 + v / w.T, q = (stroke(Math.min(w.N, X)) - stroke(w.h0)) * w.D; this.dive(g, w.c, q, mix(w.s0, SLOT[w.k].s, q / w.c.L), X, 2); }
 say(n, on) { this.el(n).style.opacity = on ? 1 : 0; }
-frame() { const t = this.now(), c = this.el('c'); if (!c) return; const R = this.run; if (R && !R.set && !R.rung && !document.hidden && BELL.a.currentTime > Math.max(1, R.N - 8)) { BELL.to(0); R.t0 = Date.now(); } /* still on the way to the lily: hold the file at its beginning */ if (this.auto !== null && t - this.at > this.auto && this.tapAt === null) { this.auto = null; this.onTap(...(this.autoAt || [])); }
+frame() { const t = this.now(), c = this.el('c'); if (!c) return; if (this.auto !== null && t - this.at > this.auto && this.tapAt === null) { this.auto = null; this.onTap(...(this.autoAt || [])); }
   const g = c.getContext('2d'), D = this.D; for (let i = 0; i < 3; i++) { const p = this.phase, a = this.at; g.setTransform(D, 0, 0, D, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 390, 844); g.imageSmoothingQuality = 'high';
     this.el('map').style.visibility = p === 'map' ? 'visible' : 'hidden'; document.getElementById('card').style.visibility = p === 'card' ? 'visible' : 'hidden'; const w8 = p === 'wait' && this.waited && this.tapAt === null && t - a < 7; this.say('waited', w8); this.say('cap', (p === 'swim' || p === 'wait') && this.tapAt === null && !w8); this.say('later', false); this.say('leave', p === 'sit' && this.run && !this.did.bell && this.ask && t - this.ask < 5); document.getElementById('timer').style.opacity = 0;
     this[p](g, t - this.at, t); if (this.phase === p && this.at === a) break; } }      // a cut inside this frame: draw the new shot at once
@@ -398,15 +402,16 @@ asleep(g, u, t) { const full = this.n > 8, d = this.drop, o = full ? null : SLOT
   if (full) { const T = 1.6, x = u / T + .3, D2 = 88, s = stroke(x) * D2; this.wake2(g, POOL, x, D2, T, .9, .3); lift(g, PADS); this.dive(g, POOL, s, persp(POOL.at(s)[1]), x, 2); this.pond(g); return; }
   lift(g, PADS); this.pond(g, null, this.seat, () => this.frog(g, o.x, o.y, o.s, { lid: 1, low: .05 })); this.say('later', u > .8); if (Math.floor(u) !== this.did.sec) { this.did.sec = Math.floor(u); if (!satOn(STORE.load(), today())) this.enter(); } }
 /* 5–9 · one shot, no cuts: it settles, closes its eyes, the bell, a small hop, the bud, the lotus */
-sit(g, u, t) { const { x: X, y: Y, s } = NEAR, N = this.o.N ?? (this.run ? this.run.N : 5), e0 = this.o.climb ? 3.7 : .75, bell = e0 + 1.8 + N, hop = bell + 6.4, air = .72, plop = hop + .42 + air, born = plop + 2.3, v = u - born, W = [118, 702], E = [X + 88, Y + 74], k0 = this.k, root = ROOT(k0), RX = X + root[0] * s, RY = Y + root[1] * s;
+sit(g, u, t) { const { x: X, y: Y, s } = NEAR, N = this.o.N ?? (this.run ? this.run.N : 5), e0 = this.e0(), bell = e0 + 1.8 + N, hop = bell + 6.4, air = .72, plop = hop + .42 + air, born = plop + 2.3, v = u - born, W = [118, 702], E = [X + 88, Y + 74], k0 = this.k, root = ROOT(k0), RX = X + root[0] * s, RY = Y + root[1] * s;
   for (let i = -1; i < u / 4.6; i++) { const a = u - i * 4.6; if (a < 10) ring(g, X + (i & 1 ? 10 : -6), Y + 34, a, 1.05, (i + 9) % 7 + 1, .75, 10); }
   if (!this.o.climb) ring(g, X, Y + 6, u + .97, 1.5, 4, 1.5, 5); if (u > plop - .2) { ring(g, W[0], W[1], u - plop + .2, .8, 5, 2.4, 5.5); ring(g, W[0], W[1], u - plop - .2, .5, 6, 1.7, 4); }
   if (v > -.9) for (let i = 0; i < 2; i++) ring(g, RX, RY - 9, v + .9 - i * .7, .4, 8 + i, 1.5, 3); if (v > 4.2) ring(g, E[0], E[1], v - 4.2, .5, 4, 1.3, 4); lift(g, [[X, Y - 1, 128, GREENS.includes(k0) ? 38 : 30]]);
   if (u >= e0 + 1.8) this.once('shut', () => { const r = this.run; if (r && !r.rung) { r.set = true; r.t0 = Date.now(); BELL.to(0); LOG.add('eyes closed'); } }); if (u >= bell) { this.once('bell', () => this.strike()); this.once('keep', () => this.keep(k0)); } this.still = u > e0 + 4 && u < bell - .5 && !(this.ask && t - this.ask < 6);
+  if (e0 > 1e8) this.ask4(u > (this.o.climb ? 2.7 : 1.4)); else if (this.o.began !== undefined) ring(g, X, Y + 6, u - this.o.began, 1.3, 4, 1.8, 5);
   if (SCREEN.want && u > bell + 180) SCREEN.free();
   const push = u > hop + .42 ? 4 * Math.exp(-3 * (u - hop - .42)) * Math.sin(11 * (u - hop - .42)) : 0; this.leaf(g, k0, X, Y + push, s, 1);
   const n = HEAVE + u * 27; if (this.o.climb && n < 121) this.clip(g, 'climb', n, X, Y, s);
-  else if (u < hop + .42) { const lid = u < bell ? soft((u - e0) / 1.7) : 1 - soft((u - bell - 1.1) / 2.4) + this.blink(u, bell + 4.9), low = (this.o.climb ? 0 : this.breath(u + this.o.breath)) + .2 * soft((u - hop) / .34); this.frog(g, X, Y, s, { lid, low }); }
+  else if (u < hop + .42) { const lid = u < bell ? Math.max(soft((u - e0) / 1.7), !CUTS && u < e0 + .5 ? this.blink((u - 1) % 5.5, 3.2) : 0) : 1 - soft((u - bell - 1.1) / 2.4) + this.blink(u, bell + 4.9), low = (this.o.climb ? 0 : this.breath(u + this.o.breath)) + .2 * soft((u - hop) / .34); this.frog(g, X, Y, s, { lid, low }); }
   else if (u < plop + .3) this.leap(g, (u - hop - .42) / air, X, Y, s, W, 66);
   if (u >= plop - .2) this.once('in', () => this.play('drop', .3, .75));
   const T = document.getElementById('timer'), ts = e0 + 1.8; if (u > ts && u < bell) { const L = Math.max(0, Math.ceil(bell - u)); T.textContent = Math.floor(L / 60) + ':' + String(L % 60).padStart(2, '0'); T.style.opacity = 1; }

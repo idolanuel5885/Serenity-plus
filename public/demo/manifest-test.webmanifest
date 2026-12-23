@@ -1,8 +1,8 @@
 {
   "name": "Serenity Pond (test)",
   "short_name": "Pond test",
-  "start_url": "/demo/?test",
-  "scope": "/demo/",
+  "start_url": "/pondtest",
+  "scope": "/pondtest",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#fcfcfc",
