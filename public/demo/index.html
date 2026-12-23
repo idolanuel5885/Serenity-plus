@@ -10,7 +10,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="/flow/apple-touch-icon.png">
-<script>window.PONDTEST=/^\/pondtest/.test(location.pathname)||/[?&]test/.test(location.search);document.write('<link rel="manifest" href="/demo/manifest'+(PONDTEST?'-test':'')+'.webmanifest"><meta name="apple-mobile-web-app-title" content="'+(PONDTEST?'Pond test':'Pond demo')+'">');if(PONDTEST)document.title='Pond test';</script>
+<script>window.PONDTEST=/^\/pondtest/.test(location.pathname)||/[?&]test/.test(location.search);/* iPhone gets no manifest: its icon then opens the address the page had when it was added, and that address carries the pond (see CARRY). A manifest would send every icon to the same empty start */
+var IPHONE=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);document.write((IPHONE?'':'<link rel="manifest" href="/demo/manifest'+(PONDTEST?'-test':'')+'.webmanifest">')+'<meta name="apple-mobile-web-app-title" content="'+(PONDTEST?'Pond test':'Pond demo')+'">');if(PONDTEST)document.title='Pond test';</script>
 <script>addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;});</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&display=swap">
 <style>
@@ -205,11 +206,25 @@ const STORE = { mem: null,
   raw() { if (CUTS) return null; try { return localStorage.getItem(KEY); } catch (e) { return null; } },
   load() { let o = null; try { o = JSON.parse(this.raw()); } catch (e) {} o = o || this.mem || {}; const ok = k => Number.isInteger(k) && k >= 0 && k < 9;
     const G = Array.isArray(o.G) ? o.G.filter((k, i, a) => ok(k) && a.indexOf(k) === i) : [], free = SLOT.map((_, k) => k).filter(k => !G.includes(k)), g = Array.isArray(o.greens) && o.greens.length === 2 && o.greens.every(ok) ? o.greens : null;
-    return { v: 1, G, days: Array.isArray(o.days) ? o.days : [], last: G.length && Number.isInteger(o.last) ? o.last : null, seat: G.length && free.length ? (free.includes(o.seat) ? o.seat : free[0]) : null, greens: g, when: o.when || null, asked: !!o.asked,
+    return { v: 1, id: /^[pt][a-z0-9]{10}$/.test(o.id) ? o.id : null, G, days: Array.isArray(o.days) ? o.days : [], last: G.length && Number.isInteger(o.last) ? o.last : null, seat: G.length && free.length ? (free.includes(o.seat) ? o.seat : free[0]) : null, greens: g, when: o.when || null, asked: !!o.asked,
       len: LENS.includes(o.len) ? o.len : TEST ? 10 : 300, sit: o.sit && ok(o.sit.k) && o.sit.N > 0 ? o.sit : null, unseen: G.includes(o.unseen) ? o.unseen : null }; },
-  save(o) { this.mem = o; if (CUTS) return; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} this.seen = this.raw(); },
+  save(o) { this.mem = o; if (CUTS) return; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} this.seen = this.raw(); CARRY.put(this.load()); },
   set(o) { this.save(Object.assign(this.load(), o)); } };
+// on an iPhone the Home Screen app shares nothing with Safari, and a browser inside another app shares nothing with the real one. So the pond travels in the address, ?pond=…, and the new place takes it once, into an empty pond
+// only a Home Screen app takes it, or a link made for moving (&move): someone sent an ordinary link must not get this person's pond, or their id
+const CARRY = { last: '', moving: false,
+  code: o => [1, o.id, o.G.join(''), o.days.map(d => d.toString(36)).join('_'), o.last === null ? '' : o.last.toString(36), o.seat === null ? '' : o.seat, (o.greens || []).join(''), (o.when || '').slice(0, 2), o.asked || o.when ? 1 : 0, o.len, SKIP].join('-'),
+  read(c) { const p = String(c).split('-'); if (p.length !== 11 || p[0] !== '1') return null; const n = x => x === '' ? null : parseInt(x, 36), d = x => x.split('').map(Number);
+    return { id: p[1], G: d(p[2]), days: p[3] ? p[3].split('_').map(n) : [], last: n(p[4]), seat: p[5] === '' ? null : +p[5], greens: d(p[6]), when: { mo: 'morning', mi: 'midday', ev: 'evening', la: 'later' }[p[7]] || null, asked: p[8] === '1', len: +p[9], skip: +p[10] || 0 }; },
+  put(o) { if (CUTS || !o.id || !(this.moving || (IOS && !standalone()))) return; const c = this.code(o); if (c === this.last) return; this.last = c; try { const u = new URL(location.href); u.searchParams.set('pond', c); if (this.moving) u.searchParams.set('move', '1'); else u.searchParams.delete('move'); history.replaceState(history.state, '', u.href); } catch (e) {} },
+  take() { const c = Q.get('pond'); if (!c) return; let was = false; try { was = !!localStorage.getItem(KEY + '-taken'); } catch (e) {}
+    if (!CUTS && !was && (standalone() || Q.has('move')) && !STORE.load().G.length) { const o = this.read(c); if (o) { const k = o.skip; delete o.skip; if (TEST && k) { SKIP = k; try { localStorage.setItem(KEY + '-skip', k); } catch (e) {} } STORE.mem = null; STORE.save(o); STORE.save(STORE.load()); try { localStorage.setItem(KEY + '-taken', '1'); } catch (e) {} LOG.add('pond arrived with the address, ' + STORE.load().G.length + ' lotuses'); } }
+    try { const u = new URL(location.href); u.searchParams.delete('pond'); u.searchParams.delete('move'); history.replaceState(history.state, '', u.href); } catch (e) {} this.last = ''; } };
+CARRY.take();
+// who: a random name for this pond, nothing about the person. It is what tells one of the ten from another
+if (!STORE.load().id) STORE.set({ id: (TEST ? 't' : 'p') + Array.from(crypto.getRandomValues(new Uint8Array(10)), b => (b % 36).toString(36)).join('') });
 if (!STORE.load().greens) STORE.set({ greens: [Math.floor(Math.random() * 4), 4 + Math.floor(Math.random() * 5)] });
+CARRY.put(STORE.load());
 // already sat today? (a day ahead counts too: someone who flew west)
 const satOn = (o, d) => o.last === d || o.last === d + 1;
 const GREENS = Q.get('green') ? Q.get('green').split(',').map(Number) : STORE.load().greens;
@@ -261,7 +276,7 @@ enter(o) { const s = STORE.load(), d = today(); this.G = s.G.slice(); this.seat 
   if (s.unseen !== null && s.last === d) { this.G = s.G.filter(k => k !== s.unseen); this.k = s.unseen; this.sitDay = d; this.sitAt(0, true); return; }      // the bell rang and nobody has seen the lotus open yet
   if (!this.n) { this.go('map'); return; } if (this.n > 8 || satOn(s, d)) { this.go('asleep', o); return; } this.waited = d - s.last - 1 >= WAITED; this.go('wait', o); }
 // the bell has rung: today's lotus is kept at once, so closing the app now loses nothing. It belongs to the day the sit began
-keep(k) { if (CUTS) return; const s = STORE.load(); if (s.G.includes(k) || s.last === this.sitDay) return; s.sit = null; s.unseen = k; s.G.push(k); s.days.push(this.sitDay); s.last = this.sitDay; s.seat = s.G.length < 9 ? this.rest(k) : null; STORE.save(s); }
+keep(k) { if (CUTS) return; const s = STORE.load(); if (s.G.includes(k) || s.last === this.sitDay) return; s.sit = null; s.unseen = k; s.G.push(k); s.days.push(this.sitDay); s.last = this.sitDay; s.seat = s.G.length < 9 ? this.rest(k) : null; STORE.save(s); try { navigator.storage.persist(); } catch (e) {} }
 // back from the background (a Home Screen app can sleep for days without reloading): a new day opens like a new day
 back() { const p = this.phase; if (this.run) { if (!(this.run.was === 'after' && today() !== this.day)) { this.resume(); return; } this.run = null; BELL.stop(); } if (CUTS || this.sheetOpen || !(p === 'map' || p === 'wait' || p === 'home' || p === 'asleep' || (p === 'sit' && this.did.keep)) || !STORE.load().G.length) return; if (today() !== this.day || STORE.raw() !== STORE.seen) this.enter(); }
 go(phase, o) { this.still = false; this.ask4(false); this.phase = phase; this.at = this.now(); this.did = {}; this.tapAt = null; this.o = o || {}; this.ready = false; this.auto = null;
@@ -307,7 +322,7 @@ openWhen(next) { this.openSheet(`<h3>When will you sit tomorrow?</h3><p>Choosing
     <button class="opt" data-w="morning">Morning <span>around 7:30</span></button><button class="opt" data-w="midday">Midday <span>around 13:00</span></button>
     <button class="opt" data-w="evening">Evening <span>around 21:00</span></button><button class="opt quiet" data-w="later">I'll decide later</button>`,
   el => el.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { this.when = b.dataset.w; STORE.set({ when: this.when }); this.closeSheet(); setTimeout(() => standalone() ? next() : this.openKeep(next), 1000); })); }
-openKeep(next, kind) { kind = kind || installKind(); const at = WHEN[this.when], why = `Add it to your Home Screen, and it can remind you ${at ? 'at ' + at : 'when the bud has risen'}.`;
+openKeep(next, kind) { kind = kind || installKind(); const why = 'Add it to your Home Screen. Your lotus comes along.'; if (kind === 'inapp') { CARRY.moving = true; CARRY.last = ''; CARRY.put(STORE.load()); }
   const SHARE = '<svg class="ic" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 2v12M6 6l4-4 4 4M4 10H3v10h14V10h-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const ADD = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 6.5v7M6.5 10h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const DOTS = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="4" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="10" cy="16" r="1.6"/></svg>';
@@ -323,7 +338,7 @@ openKeep(next, kind) { kind = kind || installKind(); const at = WHEN[this.when],
   else if (kind === 'ios') body = `<p>${why}</p><ol><li><b>1</b>Tap the Share button ${SHARE} in Safari's bar</li><li><b>2</b>Scroll down, choose <i>Add to Home Screen</i> ${ADD}</li>${last}</ol>${added}`;
   else if (kind === 'ios-other') body = `<p>${why}</p><ol><li><b>1</b>Tap the Share button ${SHARE} in your browser's address bar (or find <i>Share</i> in its menu)</li><li><b>2</b>Scroll down, choose <i>Add to Home Screen</i> ${ADD}</li>${last}</ol>${added}`;
   else body = `<p>${why}</p><ol><li><b>1</b>Tap ${MORE} next to the address bar, at the bottom</li><li><b>2</b>Tap <i>Share</i> ${SHARE}, scroll down, choose <i>Add to Home Screen</i> ${ADD}</li>${last}</ol><p class="aside">No ${MORE}? Tap the Share button ${SHARE} in Safari's bar instead.</p>${added}${POINT}`;
-  const done = () => { this.closeSheet(); setTimeout(next, 800); };
+  const done = () => { if (CARRY.moving) { CARRY.moving = false; CARRY.last = ''; try { const u = new URL(location.href); u.searchParams.delete('pond'); u.searchParams.delete('move'); history.replaceState(history.state, '', u.href); } catch (e) {} CARRY.put(STORE.load()); } this.closeSheet(); setTimeout(next, 800); };
   this.openSheet(`<h3>Keep the pond close</h3>${body}`, el => { el.querySelectorAll('[data-k]').forEach(b => b.onclick = done);
     el.querySelectorAll('[data-x]').forEach(b => b.onclick = async () => { const x = b.dataset.x;
       if (x === 'prompt') { const ev = window.__bip; if (!ev) { this.openKeep(next, 'android-menu'); return; } window.__bip = null; try { ev.prompt(); const c = await ev.userChoice; if (c && c.outcome === 'accepted') done(); } catch (e) { this.openKeep(next, 'android-menu'); } }
@@ -467,7 +482,7 @@ renderVals() { return { ...this.r, tap: this.tap }; }
   cm.querySelectorAll('button').forEach(b => b.onclick = () => { cm.hidden = true; cb.setAttribute('aria-expanded', 'false'); pond.wake(); assets.then(() => { PAN.x = PAN.y = PAN.vx = PAN.vy = 0; if (b.dataset.k !== 'a') { clearTimeout(leave); v.pause(); st = 'gone'; wel.style.display = 'none'; } play[b.dataset.k](); }, () => {}); });
   // ?test: move the days. Each step reloads the page, as if the app was opened on that day
   const tb = document.getElementById('tb'), tm = document.getElementById('tm');
-  tb.onclick = () => { const s = STORE.load(); document.getElementById('ts').textContent = `לוטוסים: ${s.G.length} · ${s.last === null ? 'עוד לא הייתה ישיבה' : satOn(s, today()) ? 'היום כבר הייתה ישיבה' : `ימים מאז הישיבה האחרונה: ${today() - s.last}`}`; document.getElementById('tl').textContent = LOG.all.slice(-24).join('\n'); tm.hidden = !tm.hidden; tb.setAttribute('aria-expanded', String(!tm.hidden)); };
+  tb.onclick = () => { const s = STORE.load(); document.getElementById('ts').textContent = `לוטוסים: ${s.G.length} · ${s.last === null ? 'עוד לא הייתה ישיבה' : satOn(s, today()) ? 'היום כבר הייתה ישיבה' : `ימים מאז הישיבה האחרונה: ${today() - s.last}`} · ${s.id}`; document.getElementById('tl').textContent = LOG.all.slice(-24).join('\n'); tm.hidden = !tm.hidden; tb.setAttribute('aria-expanded', String(!tm.hidden)); };
   tm.querySelectorAll('button').forEach(b => b.onclick = async () => { const k = b.dataset.t; if (k === 'log') { try { await navigator.clipboard.writeText(navigator.userAgent + '\n' + LOG.all.join('\n')); b.textContent = 'הועתק'; } catch (e) { b.textContent = 'לא הצליח, אפשר לצלם מסך'; } return; } try { if (k === 'new') { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '-skip'); localStorage.removeItem(KEY + '-log'); } else if (k === 'eight') { const d = today(); STORE.set({ G: [0, 1, 2, 3, 4, 5, 6, 7], days: [8, 7, 6, 5, 4, 3, 2, 1].map(i => d - i), last: d - 1, seat: 8, asked: true }); } else localStorage.setItem(KEY + '-skip', SKIP + +k); } catch (e) {} location.reload(); });
   const back = () => { if (st !== 'gone' || !pond.phase) return; if (document.hidden) pond.hid(); else pond.back(); }; document.addEventListener('visibilitychange', back); addEventListener('pageshow', back);
   window.__pond = pond;
