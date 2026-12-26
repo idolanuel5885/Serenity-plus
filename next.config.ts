@@ -4,9 +4,15 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
-  // the demo with a pond of its own for testing, and a menu that moves the days
   async rewrites() {
-    return [{ source: '/pondtest', destination: '/demo/index.html' }];
+    return {
+      // the home page is the pond (public/demo). beforeFiles, because the old
+      // Serenity Plus home page (src/app/page.tsx) still exists at the same address
+      beforeFiles: [{ source: '/', destination: '/demo/index.html' }],
+      // the same page with a pond of its own for testing, and a menu that moves the days
+      afterFiles: [{ source: '/pondtest', destination: '/demo/index.html' }],
+      fallback: [],
+    };
   },
 };
 
