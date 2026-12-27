@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  async redirects() {
+    // where the first map was compared (27 Dec); it is the pond's map now
+    return [{ source: '/firstmap', destination: '/pondtest', permanent: false }];
+  },
   async rewrites() {
     return {
       // the home page is the pond (public/demo). beforeFiles, because the old
@@ -12,8 +16,6 @@ const nextConfig: NextConfig = {
       // the same page with a pond of its own for testing, and a menu that moves the days
       afterFiles: [
         { source: '/pondtest', destination: '/demo/index.html' },
-        // the same test pond with the first map, to compare (27 Dec)
-        { source: '/firstmap', destination: '/demo/index.html' },
       ],
       fallback: [],
     };
