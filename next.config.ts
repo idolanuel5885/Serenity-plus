@@ -10,7 +10,11 @@ const nextConfig: NextConfig = {
       // Serenity Plus home page (src/app/page.tsx) still exists at the same address
       beforeFiles: [{ source: '/', destination: '/demo/index.html' }],
       // the same page with a pond of its own for testing, and a menu that moves the days
-      afterFiles: [{ source: '/pondtest', destination: '/demo/index.html' }],
+      afterFiles: [
+        { source: '/pondtest', destination: '/demo/index.html' },
+        // the same test pond with the first map, to compare (27 Dec)
+        { source: '/firstmap', destination: '/demo/index.html' },
+      ],
       fallback: [],
     };
   },
