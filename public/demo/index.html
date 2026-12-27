@@ -33,11 +33,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 #lattice{position:absolute;inset:0;will-change:transform}
 #lattice img{position:absolute}
 #names.counted [data-r=enter],#names.counted [data-r=morrow]{transform:translateY(22px)}
-#lattice .pn{position:absolute;width:240px;text-align:center;font-size:16px;letter-spacing:.12em;color:#7b7b77;white-space:nowrap;-webkit-user-select:none;user-select:none}
-/* a name that is there, but can't be read yet: only its shadow is drawn, and mirrored, so that it never becomes a word. A touch clears it a little */
-#lattice .pn.veil{color:transparent;font-size:17px;transform:scaleX(-1);text-shadow:0 0 8px rgba(46,46,44,.72),0 0 13px rgba(46,46,44,.36);transition:text-shadow 2.4s ease-in-out,opacity 2.4s ease-in-out}
-#lattice .pn.veil.near{text-shadow:0 0 3.6px rgba(46,46,44,.66),0 0 9px rgba(46,46,44,.2);opacity:1!important;transition-duration:1.3s}
-#lattice .pn.note{font-size:13px;letter-spacing:.16em;opacity:0;transition:opacity .5s}
 #home{position:absolute;left:0;right:0;top:770px;text-align:center;font-size:14px;letter-spacing:.16em;color:#6b6b68;opacity:0;pointer-events:none}
 .sheeton #tap{pointer-events:none}
 #sheet{--ink:#2b2620;--soft:#6b6b68;--line:rgba(43,38,32,.18);--indigo:#2F6FD6;position:absolute;left:12px;right:12px;bottom:12px;padding:26px 22px 18px;border-radius:22px;background:rgba(251,249,244,.97);
@@ -226,17 +221,15 @@ function panStep(t) { const P = PAN; if (P.glide) { const q = Math.min(1, (t - P
   else if (!P.drag) { P.x += P.vx; P.y += P.vy; P.vx *= .93; P.vy *= .93; if (Math.abs(P.vx) < .05) P.vx = 0; if (Math.abs(P.vy) < .05) P.vy = 0; }
   P.x = Math.max(-2600, Math.min(2600, P.x)); P.y = Math.max(-2600, Math.min(2600, P.y));
   const L = document.getElementById('lattice'); if (L) L.style.transform = `translate(${P.x}px,${P.y + MAPY}px)`; const far = Math.abs(P.x) > 300 || P.y > 170 || P.y < -500, h = document.getElementById('home'); if (h) h.style.opacity = far ? 1 : 0; }
-// the names on the map (Ido, 27 Dec). Yours is Returning; three near it can be read, by row and column; every other pond has writing under it that can't be read yet
+// the other ponds stand silent: no names, no writing (Ido, 27 Dec, 23:15). A touch on one only sends a ring through its water
 const NTH = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'];
-const NAMEOF = { '-1,0': 'Altered States', '1,-1': 'Loving Kindness', '-2,0': 'The Great Pond' }, SOON = 'not open yet', VEILED = ['nuo ramen', 'sovure', 'em anrosu', 'the nuravo', 'onure samu', 'varomen'], PONDS = [],
+const PONDS = [],
   INKED = [[0.04, 0.72, 0.53], [0.05, 0.93, 0.5], [0.06, 0.61, 0.41]];      // where the ink is in m1, m3, m4: its top, its bottom, its middle
 function buildLattice() { const L = document.getElementById('lattice'); if (!L || L.childElementCount) return; const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
-  let html = ''; for (let r = -13; r <= 13; r++) for (let c = -7; c <= 7; c++) { const x = 196 + c * 390 + (r & 1 ? 195 : 0) + (r === 1 || r === -1 ? 75 * r : 0), y = 560 + r * 212 + (r > 0 ? 46 : 0);      // the lower ones leave room for the name
+  let html = ''; for (let r = -13; r <= 13; r++) for (let c = -7; c <= 7; c++) { const x = 196 + c * 390 + (r & 1 ? 195 : 0), y = 560 + r * 212 + (r > 0 ? 46 : 0);      // the lower ones leave room for the name
       if (r === 0 && c === 0) continue; const d = Math.hypot((x - 196) / 390, (y - 560) / 424); if (d > 7.2) continue;
     const h1 = hash(r, c), h2 = hash(c + 9, r - 4), j = Math.floor(h1 * 3), w = 262 + 60 * h2, h = w * [.768, .605, .703][j]; html += `<img src="/demo/art/${['m1', 'm3', 'm4'][j]}.webp" alt="" style="left:${(x - w / 2).toFixed(1)}px;top:${(y - h / 2).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;opacity:${Math.max(.16, .62 - .075 * d).toFixed(2)}${h2 > .5 ? ';transform:scaleX(-1)' : ''}">`;
-    const name = NAMEOF[r + ',' + c], I = INKED[j], px = x + (h2 > .5 ? .5 - I[2] : I[2] - .5) * w, cx = name ? Math.max(94, Math.min(298, px)) : px, top = y + (I[0] - .5) * h, ny = y + (I[1] - .5) * h + 9; PONDS.push({ x: px, cx, w, top, ny, name, id: 'pn' + PONDS.length });      // the three names stand whole on the screen before the map is moved
-       html += `<div id="${PONDS[PONDS.length - 1].id}" class="pn${name ? '' : ' veil'}"${name ? '' : ' aria-hidden="true"'} style="left:${(cx - 120).toFixed(1)}px;top:${ny.toFixed(1)}px${name ? '' : `;opacity:${Math.max(.35, 1 - .1 * d).toFixed(2)}`}">${name || VEILED[Math.floor(hash(r + 3, c - 5) * VEILED.length)]}</div>`; }
-  html += '<div class="pn note" id="notyet" role="status"></div>';
+    const I = INKED[j]; PONDS.push({ x: x + (h2 > .5 ? .5 - I[2] : I[2] - .5) * w, w, top: y + (I[0] - .5) * h, end: y + (I[1] - .5) * h }); }
   html += `<img id="mine" src="/demo/art/first.webp" alt="" style="left:${M1.l}px;top:${M1.t}px;width:${700 * M1.k}px;height:${492 * M1.k}px;transform-origin:${196 - M1.l}px ${572 - M1.t}px">`; const N = document.getElementById('names'); L.innerHTML = html; L.appendChild(N); }
 /* ---- the rough cut. Rules: no zoom, no fade, no superimpose. Every shot starts on a cut, in the middle of a movement ---- */
 const CX = 284.4, CY = 608.6, NEAR = { x: 196, y: 640, s: .889 }, LOTUS = .8;
@@ -460,7 +453,7 @@ stir(i, t) { this.touch = { k: this.G[i], t }; this.play('drop', .2, 1.4); this.
 onTap(x, y) { this.wake(); const t = this.now(), u = t - this.at, p = this.phase; if (this.tapAt !== null || this.sheetOpen) return;
   if (p === 'map' && this.remOn && y > 784) { this.openWhen(() => this.remLabel(), true); return; }
   if (p === 'map' && u > .4 && x !== undefined && Math.abs(x - 196 - PAN.x) < 195 && y > 322 + PAN.y && y < 632 + PAN.y) { PAN.vx = PAN.vy = 0; PAN.glide = null; this.tapAt = t; return; }
-  if (p === 'map' && x !== undefined) { const lx = x - PAN.x, ly = y - PAN.y - MAPY, o = PONDS.find(o => Math.abs(lx - o.x) < o.w * .44 && ly > o.top && ly < o.ny + 28); if (o) { this.notYet(o); return; } }
+  if (p === 'map' && u > .4 && x !== undefined) { const lx = x - PAN.x, ly = y - PAN.y - MAPY, o = PONDS.find(o => Math.abs(lx - o.x) < o.w * .44 && ly > o.top && ly < o.end); if (o) { this.stir(o); return; } }
   if (p === 'map' && Math.hypot(PAN.x, PAN.y) > 30) { PAN.glide = { x: PAN.x, y: PAN.y, t0: t }; PAN.vx = PAN.vy = 0; return; }
   if (p === 'map' && u > .4) this.tapAt = t;
   else if ((p === 'swim' || p === 'wait') && u > .4) { // choose where today's lotus will grow: the lily you touch, or the nearest free one. A lotus that is already there only sways
@@ -577,10 +570,8 @@ wakes(g, w, v) { for (const [q, d] of w.B.kicks(v, 3.4)) { const p = w.c.at(d * 
 body(g, w, v, al) { if (v < 0 || v >= w.end) { this.under = null; return; } const [d, n] = w.B.at(v), q = d * w.fix, e = soft((q - w.c.L + 80) / 72); this.under = w.c.at(q); this.dive(g, w.c, q, mix(w.s0, SLOT[w.k].s, q / w.c.L), n, 2 - e, mix(TILT, 1, e), al, 1 - e); }
 // swimming about, t seconds into the loop, off px further along P
 roam(g, P, t, off) { const [d, n] = LOOP.at(t), s = off + d * PACE; this.under = P.at(s); this.dive(g, P, s, persp(this.under[1]), n, 2, TILT); return s; }
-// another pond was touched: a ring spreads in its water. A pond with a name says that it isn't open yet; a veiled name clears a little, and the veil comes back
-notYet(o) { const e = document.getElementById('notyet'), t = this.now(); if (this.far1 && t - this.far1.t < .5) return; this.far1 = { x: o.x, y: o.top + (o.ny - o.top) * .5, t }; this.play('drop', .2, .85); clearTimeout(this.nyT); e.style.opacity = 0; document.querySelectorAll('#lattice .near').forEach(q => q.classList.remove('near'));
-  if (o.name) { e.style.left = o.cx - 120 + 'px'; e.style.top = o.ny + 25 + 'px'; e.textContent = SOON; e.style.opacity = 1; this.nyT = setTimeout(() => { e.style.opacity = 0; }, 2400); }
-  else { const q = document.getElementById(o.id); q.classList.add('near'); this.nyT = setTimeout(() => q.classList.remove('near'), 1900); } }
+// another pond was touched: a ring spreads in its water, and nothing else
+stir(o) { const t = this.now(); if (this.far1 && t - this.far1.t < .5) return; this.far1 = { x: o.x, y: (o.top + o.end) / 2, t }; this.play('drop', .2, .85); }
 // how many of the nine have opened, in the pond and on the map
 count() { const n = this.n; if (n === this.shown) return; this.shown = n; document.getElementById('ofnine').textContent = n > 8 ? 'The ninth of nine. Your pond is full.' : n ? `The ${NTH[n - 1]} of nine. The next one grows tomorrow.` : ''; document.getElementById('count').textContent = n ? n + ' of 9' : ''; document.getElementById('names').classList.toggle('counted', n > 0); }
 say(n, on) { this.el(n).style.opacity = on ? 1 : 0; }
