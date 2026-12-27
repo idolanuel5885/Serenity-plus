@@ -243,12 +243,12 @@ const LOG = { all: [], add(m) { if (!TEST) return; this.all.push(new Date().toTi
 if (TEST) try { LOG.all = JSON.parse(localStorage.getItem(KEY + '-log')) || []; } catch (e) {}
 // the sit is one sound file: silence for exactly its length, then the bell. A locked iPhone stops the page's clock but keeps a playing file going, so the bell doesn't depend on the page being awake
 // (the silence is a 25 Hz tone nobody can hear, so the phone counts it as playing)
-// the test pond, until Ido has tried it: after the minutes a line says that the bell will bring you back, and LEAD seconds after the touch the same bell rings softly as the silence begins. Both bells are in the one file, so hearing the first means the last will be heard too
-const LEAD = TEST ? 6 : 0;
+// after the minutes a line says that the bell will bring you back, and LEAD seconds after the touch the same bell rings, softer, as the silence begins. Both bells are in the one file, so hearing the first means the last will be heard too
+const LEAD = 6;
 const BELL = { a: null, n: 0, blobs: {}, on: false,
   el() { if (!this.a) { const a = this.a = new Audio(); a.preload = 'auto'; a.playsInline = true; for (const e of ['pause', 'ended', 'error', 'stalled']) a.addEventListener(e, () => { if (this.on) LOG.add('sound: ' + e + ' at ' + a.currentTime.toFixed(1)); });
       a.addEventListener('pause', () => { if (this.on && !a.ended) setTimeout(() => { if (this.on && a.paused && !a.ended) a.play().then(() => LOG.add('sound: resumed'), e => LOG.add('sound: could not resume, ' + e.name)); }, 400); }); } return this.a; },
-  src: n => '/demo/art/sit/' + (LEAD ? 'open/' : '') + n + '.m4a',
+  src: n => '/demo/art/sit/open/' + n + '.m4a',
   // where the file stands, in seconds of silence: below 0 is before the opening bell
   at() { return this.a.currentTime - LEAD; },
   // fetched ahead, so a sit doesn't need the network
@@ -390,7 +390,7 @@ ask4(on) { const c = document.body.classList; if (c.contains('picking') === on) 
 /* the sit that is running: k the lily, N its seconds, t0 when its silence began (wall clock), day the day it belongs to, rung once the bell has rung */
 begin(k) { if (CUTS) return; const N = this.len; this.run = { k, N, day: today(), t0: Date.now() + LEAD * 1000, saved: 0, set: false, rung: false, extra: !!this.o.extra }; this.ask = null; this.sitDay = this.run.day; STORE.set({ sit: { k, N, day: this.run.day, at: 0, t0: this.run.t0, extra: this.run.extra } }); LOG.add('--- sit, ' + lenText(N) + (standalone() ? ', Home Screen' : ', browser')); BELL.start(N); SCREEN.want = true; SCREEN.keep(); this.o.began = this.now() - this.at; this.play('drop', .35, 1.1); this.ask4(false); }
 // when its eyes begin to close, on the clock of the shot
-e0() { return CUTS || this.o.woke ? (this.o.climb ? 3.7 : .75) : this.o.began === undefined ? 1e9 : this.o.began + (LEAD ? LEAD - 1.8 : .5); }
+e0() { return CUTS || this.o.woke ? (this.o.climb ? 3.7 : .75) : this.o.began === undefined ? 1e9 : this.o.began + LEAD - 1.8; }
 // called by the sound itself, also with the phone locked
 beat() { const r = this.run, a = BELL.a; if (!r || r.rung || !BELL.on) return; const c = BELL.at(); if (c >= r.N - .05 && (r.set || document.hidden)) { LOG.add('bell, from the file' + (document.hidden ? ', screen off' : '') + ', ' + ((Date.now() - r.t0) / 1000 - r.N).toFixed(1) + ' s off'); this.rung(); } else if (Date.now() - r.saved > 4000) { r.saved = Date.now(); STORE.set({ sit: { k: r.k, N: r.N, day: r.day, at: c, t0: r.t0, extra: r.extra } }); } }
 rung() { const r = this.run; if (!r || r.rung) return; r.rung = true; SITS.add(r.day, r.t0, r.N); if (r.extra) STORE.set({ sit: null }); else this.keep(r.k); }
@@ -452,7 +452,7 @@ onTap(x, y) { this.wake(); const t = this.now(), u = t - this.at, p = this.phase
   else if (p === 'home' && this.ready && this.n === 1 && !this.askedWhen) { this.askedWhen = true; this.openWhen(() => { STORE.set({ asked: true }); this.tapAt = this.now(); }); }      // day one: when tomorrow, keep the pond close; then the cut to the map
   else if (p === 'asleep' && u > .4) { if (this.n === 1 && !this.askedWhen) { this.askedWhen = true; this.openWhen(() => STORE.set({ asked: true })); return; }      // closed before the day-one questions: ask now
     const hit = this.lotusAt(x, y), fr = this.n > 8 ? null : SLOT[this.seat], onFrog = fr && x !== undefined && Math.abs(x - fr.x) < 80 * fr.s && Math.abs(y - fr.y + 50 * fr.s) < 80 * fr.s; if (hit >= 0 && !onFrog) { this.stir(hit, t); return; } if (x === undefined) { const o = SLOT[this.seat ?? 0]; x = o.x; y = o.y - 20 * o.s; } this.drop = { x, y, t }; const f = this.n > 8 ? null : SLOT[this.seat]; if (!f) { this.k = this.nearest(x, y); this.tapAt = t; } else if (Math.abs(x - f.x) < Math.max(34, 140 * f.s) && y > f.y - Math.max(40, 170 * f.s) && y < f.y + Math.max(16, 50 * f.s)) { this.drop = null; this.k = this.seat; this.tapAt = t; } this.play('drop', .3, 1.2); this.life(true); }
-  else if (p === 'sit' && this.run && !this.did.bell && u > (LEAD ? this.o.began + 1 : 1)) { if (this.ask && t - this.ask < 5 && y > 748) this.leave(); else this.ask = t; }      // during the silence a touch offers the way out
+  else if (p === 'sit' && this.run && !this.did.bell && u > this.o.began + 1) { if (this.ask && t - this.ask < 5 && y > 748) this.leave(); else this.ask = t; }      // during the silence a touch offers the way out
   else if ((p === 'sit' || p === 'home') && this.ready) this.tapAt = t; }
 /* day one: when will you sit tomorrow, then keep the pond close (the steps for this phone) */
 openSheet(html, bind) { const el = document.getElementById('sheet'); el.innerHTML = html; bind(el); this.sheetOpen = true; document.body.classList.add('sheeton'); requestAnimationFrame(() => el.classList.add('on')); }
@@ -611,8 +611,8 @@ sit(g, u, t) { const { x: X, y: Y, s } = NEAR, N = this.o.N ?? (this.run ? this.
   lift(g, [[X, Y - 1, 128, GREENS.includes(k0) ? 38 : 30]]);
   const flip = FLIP[k0] ? () => { g.save(); g.translate(2 * (RX - .4 * s), 0); g.scale(-1, 1); } : () => g.save();
   if (v > -1.7 && v < 12) { flip(); this.swell(g, RX - 10 * s, RY - 9.5 * s, s, v); for (const [at, sc, am] of [[.05, .28, 1.9], [3.1, .26, 1.7]]) if (v > at) ring(g, RX - 6 * s, RY - 9 * s, v - at, sc, 8 + at, am, 3.6); this.drops(g, v, t, true); g.restore(); }
-  if (LEAD && this.run) { const x = u - e0 - 1.8; this.say('shut', u > this.o.began + .5 && x < -1.5 && !this.ask); if (x > -.5 && !this.run.set) this.once('sync', () => { if (Math.abs(BELL.at() - x) > .06) BELL.to(x); }); }      // the file is put in step just before the opening bell, never while it rings
-  if (u >= e0 + 1.8) this.once('shut', () => { const r = this.run; if (r && !r.rung) { r.set = true; r.t0 = Date.now(); if (!LEAD || Math.abs(BELL.at()) > .5) BELL.to(0); LOG.add('eyes closed' + (LEAD ? BELL.a.paused ? ', opening bell from the page' : ', opening bell from the file' : '')); if (LEAD && BELL.a.paused) this.play('bell', .36); } }); if (u >= bell) { this.once('bell', () => this.strike()); if (!extra) this.once('keep', () => this.keep(k0)); } this.still = u > e0 + 4 && u < bell - .5 && !(this.ask && t - this.ask < 6);
+  if (this.run) { const x = u - e0 - 1.8; this.say('shut', u > this.o.began + .5 && x < -1.5 && !this.ask); if (x > -.5 && !this.run.set) this.once('sync', () => { if (Math.abs(BELL.at() - x) > .06) BELL.to(x); }); }      // the file is put in step just before the opening bell, never while it rings
+  if (u >= e0 + 1.8) this.once('shut', () => { const r = this.run; if (r && !r.rung) { r.set = true; r.t0 = Date.now(); if (Math.abs(BELL.at()) > .5) BELL.to(0); LOG.add('eyes closed, opening bell from the ' + (BELL.a.paused ? 'page' : 'file')); if (BELL.a.paused) this.play('bell', .6); } }); if (u >= bell) { this.once('bell', () => this.strike()); if (!extra) this.once('keep', () => this.keep(k0)); } this.still = u > e0 + 4 && u < bell - .5 && !(this.ask && t - this.ask < 6);
   if (e0 > 1e8) this.ask4(u > (this.o.climb ? 2.7 : 1.4)); else if (this.o.began !== undefined) ring(g, X, Y + 6, u - this.o.began, 1.3, 4, 1.8, 5);
   if (SCREEN.want && u > bell + 180) SCREEN.free();
   let push = u > hop + .42 ? 4 * Math.exp(-3 * (u - hop - .42)) * Math.sin(11 * (u - hop - .42)) : 0; for (const [at, A] of [[-.1, 1.2], [3, 1.5]]) if (v > at) push += A * Math.exp(-1.4 * (v - at)) * Math.sin(4.6 * (v - at)); this.leaf(g, k0, X, Y + push, s, 1);
