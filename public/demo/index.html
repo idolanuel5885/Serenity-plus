@@ -32,6 +32,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 #timer{position:absolute;left:0;right:0;top:66px;text-align:center;font-size:17px;letter-spacing:.22em;padding-left:.22em;color:#6b6b68;opacity:0;pointer-events:none;font-variant-numeric:tabular-nums}
 #lattice{position:absolute;inset:0;will-change:transform}
 #lattice img{position:absolute}
+/* being looked at on the test pond (27 Dec): "chapter one" over a larger Returning, and no "tap to enter" once there is a lotus */
+#chapter{display:none;position:absolute;left:0;top:655px;width:390px;text-align:center;font-size:13px;color:#8b8b87;letter-spacing:.2em}
+body.test #chapter{display:block}
+body.test #myname{top:673px!important;font-size:25px!important}
+body.test #count,body.test #names [data-r=enter]>div{top:712px!important}
+body.test #names.counted [data-r=enter]{display:none}
 #names.counted [data-r=enter],#names.counted [data-r=morrow]{transform:translateY(22px)}
 #home{position:absolute;left:0;right:0;top:770px;text-align:center;font-size:14px;letter-spacing:.16em;color:#6b6b68;opacity:0;pointer-events:none}
 .sheeton #tap{pointer-events:none}
@@ -85,7 +91,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 <body>
 <div id="stage" style="position: absolute; left: 0; top: 0; transform-origin: 0 0; width: 390px; height: 844px; overflow: hidden; background: #fcfcfc; font-family: 'Shippori Mincho', Georgia, serif">
 <div data-r="map" style="position: absolute; inset: 0">
-<div id="lattice"></div><div id="names"><div style="position: absolute; left:0;top:654px;width:390px;text-align:center;font-size:20px;color:#2e2e2c;letter-spacing:0.14em">Returning</div>
+<div id="lattice"></div><div id="names"><div style="position: absolute; left:0;top:654px;width:390px;text-align:center;font-size:20px;color:#2e2e2c;letter-spacing:0.14em" id="myname">Returning</div>
+<div id="chapter">chapter one</div>
 <div id="count" style="position: absolute; left:0;top:683px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.16em"></div>
 <div data-r="enter" style="opacity: 0">
 <div style="position: absolute; left:0;top:684px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.16em">tap to enter</div>
@@ -115,7 +122,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 <div style="position: absolute; left:0;top:772px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.03em" id="ofnine"></div>
 </div>
 <div data-r="told" style="opacity: 0">
-<div style="position: absolute; left:0;top:782px;width:390px;text-align:center;font-size:14px;color:#2e2e2c;letter-spacing:0.02em">When all nine have opened, the next pond opens.</div>
+<div style="position: absolute; left:0;top:782px;width:390px;text-align:center;font-size:14px;color:#2e2e2c;letter-spacing:0.02em">When all nine have opened, the next <span id="next">pond</span> opens.</div>
 </div>
 <div data-r="again" style="opacity: 0">
 <div style="position: absolute; left:0;top:806px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.12em">tap the frog to sit again</div>
@@ -276,7 +283,8 @@ const STORE = { mem: null,
   load() { let o = null; try { o = JSON.parse(this.raw()); } catch (e) {} o = o || this.mem || {}; const ok = k => Number.isInteger(k) && k >= 0 && k < 9;
     const G = Array.isArray(o.G) ? o.G.filter((k, i, a) => ok(k) && a.indexOf(k) === i) : [], free = SLOT.map((_, k) => k).filter(k => !G.includes(k)), g = Array.isArray(o.greens) && o.greens.length === 2 && o.greens.every(ok) ? o.greens : null;
     return { v: 1, id: /^[pt][a-z0-9]{10}$/.test(o.id) ? o.id : null, G, days: Array.isArray(o.days) ? o.days : [], last: G.length && Number.isInteger(o.last) ? o.last : null, seat: G.length && free.length ? (free.includes(o.seat) ? o.seat : free[0]) : null, greens: g, when: o.when || null, asked: !!o.asked, rem: clock(o.rem) ? o.rem : null, remAsked: !!o.remAsked,
-      len: LENS.includes(o.len) ? o.len : TEST ? 10 : 300, sit: o.sit && ok(o.sit.k) && o.sit.N > 0 ? o.sit : null, unseen: G.includes(o.unseen) ? o.unseen : null, told: !!o.told }; },
+      len: LENS.includes(o.len) ? o.len : TEST ? 10 : 300, sit: o.sit && ok(o.sit.k) && o.sit.N > 0 ? o.sit : null, unseen: G.includes(o.unseen) ? o.unseen : null, told: +o.told || 0 }; },      // told: 1 the line about the next pond, 2 the one about the next chapter
+ 
   save(o) { this.mem = o; if (CUTS) return; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} this.seen = this.raw(); CARRY.put(this.load()); },
   set(o) { this.save(Object.assign(this.load(), o)); } };
 // on an iPhone the Home Screen app shares nothing with Safari, and a browser inside another app shares nothing with the real one. So the pond travels in the address, ?pond=…, and the new place takes it once, into an empty pond
@@ -453,7 +461,7 @@ stir(i, t) { this.touch = { k: this.G[i], t }; this.play('drop', .2, 1.4); this.
 onTap(x, y) { this.wake(); const t = this.now(), u = t - this.at, p = this.phase; if (this.tapAt !== null || this.sheetOpen) return;
   if (p === 'map' && this.remOn && y > 784) { this.openWhen(() => this.remLabel(), true); return; }
   if (p === 'map' && u > .4 && x !== undefined && Math.abs(x - 196 - PAN.x) < 195 && y > 322 + PAN.y && y < 632 + PAN.y) { PAN.vx = PAN.vy = 0; PAN.glide = null; this.tapAt = t; return; }
-  if (p === 'map' && u > .4 && x !== undefined) { const lx = x - PAN.x, ly = y - PAN.y - MAPY, o = PONDS.find(o => Math.abs(lx - o.x) < o.w * .44 && ly > o.top && ly < o.end); if (o) { this.stir(o); return; } }
+  if (p === 'map' && u > .4 && x !== undefined) { const lx = x - PAN.x, ly = y - PAN.y - MAPY, o = PONDS.find(o => Math.abs(lx - o.x) < o.w * .44 && ly > o.top && ly < o.end); if (o) { this.stir(lx, ly); return; } }
   if (p === 'map' && Math.hypot(PAN.x, PAN.y) > 30) { PAN.glide = { x: PAN.x, y: PAN.y, t0: t }; PAN.vx = PAN.vy = 0; return; }
   if (p === 'map' && u > .4) this.tapAt = t;
   else if ((p === 'swim' || p === 'wait') && u > .4) { // choose where today's lotus will grow: the lily you touch, or the nearest free one. A lotus that is already there only sways
@@ -570,8 +578,8 @@ wakes(g, w, v) { for (const [q, d] of w.B.kicks(v, 3.4)) { const p = w.c.at(d * 
 body(g, w, v, al) { if (v < 0 || v >= w.end) { this.under = null; return; } const [d, n] = w.B.at(v), q = d * w.fix, e = soft((q - w.c.L + 80) / 72); this.under = w.c.at(q); this.dive(g, w.c, q, mix(w.s0, SLOT[w.k].s, q / w.c.L), n, 2 - e, mix(TILT, 1, e), al, 1 - e); }
 // swimming about, t seconds into the loop, off px further along P
 roam(g, P, t, off) { const [d, n] = LOOP.at(t), s = off + d * PACE; this.under = P.at(s); this.dive(g, P, s, persp(this.under[1]), n, 2, TILT); return s; }
-// another pond was touched: a ring spreads in its water, and nothing else
-stir(o) { const t = this.now(); if (this.far1 && t - this.far1.t < .5) return; this.far1 = { x: o.x, y: (o.top + o.end) / 2, t }; this.play('drop', .2, .85); }
+// another pond was touched: a ring spreads in its water from there, and nothing else
+stir(x, y) { const t = this.now(); if (this.far1 && t - this.far1.t < .5) return; this.far1 = { x, y, t }; this.play('drop', .2, .85); }
 // how many of the nine have opened, in the pond and on the map
 count() { const n = this.n; if (n === this.shown) return; this.shown = n; document.getElementById('ofnine').textContent = n > 8 ? 'The ninth of nine. Your pond is full.' : n ? `The ${NTH[n - 1]} of nine. The next one grows tomorrow.` : ''; document.getElementById('count').textContent = n ? n + ' of 9' : ''; document.getElementById('names').classList.toggle('counted', n > 0); }
 say(n, on) { this.el(n).style.opacity = on ? 1 : 0; }
@@ -585,7 +593,7 @@ frame() { const t = this.now(), c = this.el('c'); if (!c) return; if (this.auto 
 map(g, u, t) { panStep(t); const v = this.tapAt === null ? -1 : t - this.tapAt, first = this.n === 0, k = v < 0 || (CUTS && !first) ? 1 : v < .13 ? 1 - .075 * soft(v / .13) : .925 + .075 * soft((v - .13) / .2), px = 196, py = 572;
   const mine = document.getElementById('mine'); if (mine) mine.style.transform = `scale(${k})`; this.say('enter', first || !CUTS); this.say('morrow', !first && CUTS);
   // once, the first time on the map with a lotus: what the nine are for
-  if (!CUTS && !first && this.n < 9) { if (this.telling === undefined) this.telling = !STORE.load().told; if (this.telling) { this.say('told', u > 1.2 && v < 0); if (u > 3) this.once('told', () => STORE.set({ told: true })); } }
+  if (!CUTS && !first && this.n < 9) { if (this.telling === undefined) this.telling = STORE.load().told < (TEST ? 2 : 1); if (this.telling) { this.say('told', u > 1.2 && v < 0); if (u > 3) this.once('told', () => STORE.set({ told: TEST ? 2 : 1 })); } }
   g.save(); g.translate(PAN.x + px, PAN.y + py + MAPY); g.scale(k, k); g.translate(-px, -py); if (this.far1) { const a = t - this.far1.t; if (a > 7) this.far1 = null; else for (const q of [0, .55]) if (a > q) ring(g, this.far1.x, this.far1.y, a - q, .5 - q * .3, 5 + q * 4, 2 - q, 5); }
   if (first) { const b = u + 1.1, [d, n] = LOOP.at(b), s = d * PACE2; ring(g, ...BASIN.at(LOOP.at(1.1)[0] * PACE2), u + (this.o.ring ?? .55), .3, 3, 2.2, 4.5); this.wake2(g, BASIN, b, 0, PACE2, 1.5, .11); lift(g, LEAVES); this.dive(g, BASIN, s, .185 * BIG, n, 3, TILT2); this.far(g, 0, u); if (v >= 0) { this.once('press', () => this.play('drop', .55, 1.1)); ring(g, ...BASIN.at(s), v, .4, 5, 2.4, 3); }
     if (v > .33) { g.restore(); const h = face(BASIN, s, TILT2); let best = 0, b0 = 1e9; for (let q = 0; q < POOL.L; q += 6) { const P = POOL.at(q), w = Math.abs(wrap(face(POOL, q, TILT) - h)) * 130 + Math.hypot(P[0] - 210, P[1] - 660) * .9; if (w < b0) { b0 = w; best = q; } } PAN.x = PAN.y = 0; this.go('swim', { from: best, b }); return; } }
@@ -713,7 +721,7 @@ const INSTALL = { kind: null,
   v.addEventListener('ended', said);
   const tap = e => { if (!cm.hidden) { cm.hidden = true; return; } if (!tm.hidden) { tm.hidden = true; tb.setAttribute('aria-expanded', 'false'); return; } if (PAN.moved >= 12) { PAN.moved = 0; return; } if (st === 'gone') { const b = stage.getBoundingClientRect(), k = b.width / 390; e && e.detail ? pond.onTap((e.clientX - b.left) / k, (e.clientY - b.top) / k) : pond.onTap(); } else if (st === 'idle') leap(); else if (st === 'leap' && v.paused) v.play().catch(() => {}); else if (st === 'said' && performance.now() - saidAt > 1500) done(); };
 
-  document.body.classList.toggle('film', !CUTS); document.body.classList.toggle('test', TEST);
+  document.body.classList.toggle('film', !CUTS); document.body.classList.toggle('test', TEST); if (TEST) document.getElementById('next').textContent = 'chapter';
   buildLattice();
   // replay any one cut
   const cb = document.getElementById('cb'), cm = document.getElementById('cm'); let lily = 0;
