@@ -32,13 +32,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 #timer{position:absolute;left:0;right:0;top:66px;text-align:center;font-size:17px;letter-spacing:.22em;padding-left:.22em;color:#6b6b68;opacity:0;pointer-events:none;font-variant-numeric:tabular-nums}
 #lattice{position:absolute;inset:0;will-change:transform}
 #lattice img{position:absolute}
-/* being looked at on the test pond (27 Dec): "chapter one" over a larger Returning, and no "tap to enter" once there is a lotus */
-#chapter{display:none;position:absolute;left:0;top:655px;width:390px;text-align:center;font-size:13px;color:#8b8b87;letter-spacing:.2em}
-body.test #chapter{display:block}
-body.test #myname{top:673px!important;font-size:25px!important}
-body.test #count,body.test #names [data-r=enter]>div{top:712px!important}
-body.test #names.counted [data-r=enter]{display:none}
-#names.counted [data-r=enter],#names.counted [data-r=morrow]{transform:translateY(22px)}
+/* once there is a lotus, its count stands where the first day's words were */
+#names.counted [data-r=enter]{display:none}
+#names.counted [data-r=morrow]{transform:translateY(22px)}
 #home{position:absolute;left:0;right:0;top:770px;text-align:center;font-size:14px;letter-spacing:.16em;color:#6b6b68;opacity:0;pointer-events:none}
 .sheeton #tap{pointer-events:none}
 #sheet{--ink:#2b2620;--soft:#6b6b68;--line:rgba(43,38,32,.18);--indigo:#2F6FD6;position:absolute;left:12px;right:12px;bottom:12px;padding:26px 22px 18px;border-radius:22px;background:rgba(251,249,244,.97);
@@ -91,14 +87,14 @@ body.test #names.counted [data-r=enter]{display:none}
 <body>
 <div id="stage" style="position: absolute; left: 0; top: 0; transform-origin: 0 0; width: 390px; height: 844px; overflow: hidden; background: #fcfcfc; font-family: 'Shippori Mincho', Georgia, serif">
 <div data-r="map" style="position: absolute; inset: 0">
-<div id="lattice"></div><div id="names"><div style="position: absolute; left:0;top:654px;width:390px;text-align:center;font-size:20px;color:#2e2e2c;letter-spacing:0.14em" id="myname">Returning</div>
-<div id="chapter">chapter one</div>
-<div id="count" style="position: absolute; left:0;top:683px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.16em"></div>
+<div id="lattice"></div><div id="names"><div style="position: absolute; left:0;top:673px;width:390px;text-align:center;font-size:25px;color:#2e2e2c;letter-spacing:0.14em">Returning</div>
+<div style="position: absolute; left:0;top:655px;width:390px;text-align:center;font-size:13px;color:#8b8b87;letter-spacing:0.2em">chapter one</div>
+<div id="count" style="position: absolute; left:0;top:712px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.16em"></div>
 <div data-r="enter" style="opacity: 0">
-<div style="position: absolute; left:0;top:684px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.16em">tap to enter</div>
+<div style="position: absolute; left:0;top:712px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.16em">tap to enter</div>
 </div>
 <div data-r="morrow" style="opacity: 0">
-<div style="position: absolute; left:0;top:684px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.16em">tap for the next day</div>
+<div style="position: absolute; left:0;top:712px;width:390px;text-align:center;font-size:14px;color:#6b6b68;letter-spacing:0.16em">tap for the next day</div>
 </div>
 </div>
 <div id="home">back to your pond</div>
