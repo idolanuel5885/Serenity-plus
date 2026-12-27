@@ -5,8 +5,8 @@ self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim(
 self.addEventListener('push', (event) => {
   let note = {};
   try { note = event.data.json().notification || {}; } catch { /* shown with the words below */ }
-  event.waitUntil(self.registration.showNotification(note.title || 'Serenity Pond', {
-    body: note.body || 'A lotus can grow today.',
+  event.waitUntil(self.registration.showNotification(note.title || 'Your pond is quiet. Come sit.', {
+    body: note.body || '',
     icon: '/flow/icon-192.png',
     tag: 'pond', // a newer one takes the place of one still waiting
     lang: 'en',

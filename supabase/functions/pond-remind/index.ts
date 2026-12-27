@@ -3,7 +3,8 @@ import { encrypt, makeKeys, sign } from './push.ts';
 
 const DB = Deno.env.get('SUPABASE_URL')!, SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const SITE = 'https://www.serenitypond.app';
-const WORDS: Record<string, string> = { daily: 'A lotus can grow today.', weekly: 'The pond is still here.', test: 'A lotus can grow today.' };
+// the whole message is the title: the phone writes the app's name by itself (words chosen by Ido, 27 Dec 2026)
+const WORDS: Record<string, string> = { daily: 'Your pond is quiet. Come sit.', weekly: 'Your pond is still here. Come sit when you like.', test: 'Your pond is quiet. Come sit.' };
 
 async function call(name: string, args: Record<string, unknown> = {}) {
   const r = await fetch(`${DB}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
@@ -25,7 +26,7 @@ Deno.serve(async (request: Request) => {
     try {
       const url = `${SITE}${d.pond.startsWith('t') ? '/pondtest' : '/'}`;
       // "web_push: 8030" lets a newer iPhone show it by itself, without waking the page's code; everything else reads the same message in pond-sw.js
-      const message = JSON.stringify({ web_push: 8030, notification: { title: 'Serenity Pond', body: WORDS[d.kind], lang: 'en', dir: 'ltr', navigate: url, silent: false } });
+      const message = JSON.stringify({ web_push: 8030, notification: { title: WORDS[d.kind], lang: 'en', dir: 'ltr', navigate: url, silent: false } });
       const r = await fetch(d.endpoint, {
         method: 'POST',
         headers: { Authorization: await sign(d.endpoint, keys.public_key, keys.private_key, SITE), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '7200', Urgency: 'high', Topic: 'pond' },
