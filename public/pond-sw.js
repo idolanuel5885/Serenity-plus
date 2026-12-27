@@ -7,7 +7,7 @@ self.addEventListener('push', (event) => {
   try { note = event.data.json().notification || {}; } catch { /* shown with the words below */ }
   event.waitUntil(self.registration.showNotification(note.title || 'Your pond is quiet. Come sit.', {
     body: note.body || '',
-    icon: '/flow/icon-192.png',
+    icon: '/demo/icon/lotus-192.png',
     tag: 'pond', // a newer one takes the place of one still waiting
     lang: 'en',
     data: { url: note.navigate || '/' },

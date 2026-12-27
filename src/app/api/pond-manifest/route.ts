@@ -18,7 +18,7 @@ export function GET(request: NextRequest) {
       orientation: 'portrait',
       background_color: '#fcfcfc',
       theme_color: '#fcfcfc',
-      icons: [192, 512].map((n) => ({ src: `/flow/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png' })),
+      icons: [192, 512].map((n) => ({ src: `/demo/icon/lotus-${n}.png`, sizes: `${n}x${n}`, type: 'image/png' })),
     },
     { headers: { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'no-store' } },
   );

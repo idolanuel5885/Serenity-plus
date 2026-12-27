@@ -9,7 +9,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="/flow/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/demo/icon/lotus-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/demo/icon/lotus-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/demo/icon/lotus-180.png">
 <script>window.PONDTEST=/^\/pondtest/.test(location.pathname)||/[?&]test/.test(location.search);/* iPhone (iOS 26 on) gets no manifest: its icon then opens the address the page had when it was added, and that address carries the pond (see CARRY). A manifest would send every icon to the same empty start */
 var IPHONE=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);window.OLDIOS=IPHONE&&(function(u,m){return (m=/Version\/(\d+)/.exec(u))?+m[1]<26:(m=/OS (\d+)_(\d+)/.exec(u))?+m[1]<18||(+m[1]===18&&+m[2]<7):false;})(navigator.userAgent);document.write((IPHONE?(OLDIOS?'<link id="mf" rel="manifest" href="/api/pond-manifest?t='+(PONDTEST?1:0)+'">':''):'<link rel="manifest" href="/demo/manifest'+(PONDTEST?'-test':'')+'.webmanifest">')+'<meta name="apple-mobile-web-app-title" content="'+(PONDTEST?'Pond test':'Serenity Pond')+'">');if(PONDTEST)document.title='Pond test';</script>
 <script>addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;});</script>
@@ -263,7 +265,7 @@ const BELL = { a: null, n: 0, blobs: {}, on: false,
   // must run inside the tap: that is what lets the page play sound
   start(n) { const a = this.el(); if (this.n !== n) { this.n = n; a.src = this.blobs[n] || this.src(n); } this.on = true; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} try { a.currentTime = 0; } catch (e) {}
     a.play().then(() => LOG.add('sound: playing'), e => LOG.add('sound: refused, ' + e.name));
-    try { const m = navigator.mediaSession; m.metadata = new MediaMetadata({ title: lenText(n), artist: 'Serenity Pond', artwork: [{ src: '/flow/icon-512.png', sizes: '512x512', type: 'image/png' }] }); m.setActionHandler('play', () => a.play()); for (const x of ['pause', 'stop', 'seekbackward', 'seekforward', 'seekto', 'previoustrack', 'nexttrack']) try { m.setActionHandler(x, x === 'pause' ? () => { LOG.add('pause pressed on the lock screen, ignored'); a.play(); } : null); } catch (e) {} } catch (e) {} },
+    try { const m = navigator.mediaSession; m.metadata = new MediaMetadata({ title: lenText(n), artist: 'Serenity Pond', artwork: [{ src: '/demo/icon/lotus-512.png', sizes: '512x512', type: 'image/png' }] }); m.setActionHandler('play', () => a.play()); for (const x of ['pause', 'stop', 'seekbackward', 'seekforward', 'seekto', 'previoustrack', 'nexttrack']) try { m.setActionHandler(x, x === 'pause' ? () => { LOG.add('pause pressed on the lock screen, ignored'); a.play(); } : null); } catch (e) {} } catch (e) {} },
   to(x) { try { if (this.a && this.a.readyState > 0) this.a.currentTime = x + LEAD; } catch (e) {} },
   stop() { this.on = false; try { this.a && this.a.pause(); } catch (e) {} try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {} } };
 // keep the screen from sleeping while the frog's eyes are closed, where the phone allows it. If it's locked anyway, the file above goes on
@@ -675,7 +677,7 @@ const INSTALL = { kind: null,
   needed: () => !CUTS && !Q.has('open') && (IOS || ANDROID) && !standalone() && /^\/(demo\/?|demo\/index\.html|pondtest\/?)?$/.test(location.pathname),
   start() { document.body.classList.add('installing'); let added = false; try { added = !!localStorage.getItem(KEY + '-added'); } catch (e) {} if (added && !INAPP) this.added(); else this.steps();
     addEventListener('beforeinstallprompt', () => setTimeout(() => { if (this.kind === 'android-menu') this.steps(); }, 0)); addEventListener('appinstalled', () => this.added()); },      // Android may offer its own install button only a moment later: then use it
-  show(html) { const el = document.querySelector('#inst>div'); el.innerHTML = `<img class="icon" src="/flow/icon-192.png" alt=""><p class="name">${TEST ? 'Pond test' : 'Serenity Pond'}</p>` + html; document.getElementById('inst').scrollTop = 0; return el; },
+  show(html) { const el = document.querySelector('#inst>div'); el.innerHTML = `<img class="icon" src="/demo/icon/lotus-192.png" alt=""><p class="name">${TEST ? 'Pond test' : 'Serenity Pond'}</p>` + html; document.getElementById('inst').scrollTop = 0; return el; },
   added() { this.kind = null; try { localStorage.setItem(KEY + '-added', '1'); } catch (e) {}
     this.show('<div class="after"><h3>Now open it from your Home Screen</h3><p>Close this page, find this icon among your apps, and tap it. The pond is waiting there.</p><button class="opt quiet" data-x="again">Show me the steps again</button></div>').querySelector('[data-x]').onclick = () => this.steps(); },
   steps(kind) { kind = this.kind = kind || installKind(); const app = ANDROID ? 'Chrome' : 'Safari'; if (kind === 'inapp') { CARRY.moving = true; CARRY.last = ''; CARRY.put(STORE.load()); }
