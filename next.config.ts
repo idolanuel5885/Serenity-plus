@@ -1,12 +1,17 @@
 import type { NextConfig } from 'next';
 
+// The pond has two addresses: / and /pondtest (Ido, 27 Dec). These are the old ones: the first prototype (/flow) and
+// versions that were compared. Only the pages move: /demo/art/… and /flow/icon-… are files the pond itself loads
+const OLD_PONDS = ['demo', 'flow', 'cut', 'lotus2', 'ponds', 'oldponds', 'blendponds', 'firstmap'];
+
 const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
   async redirects() {
-    // where the first map was compared (27 Dec); it is the pond's map now
-    return [{ source: '/firstmap', destination: '/pondtest', permanent: false }];
+    // what follows the ? comes along, so /demo?test still opens the test pond
+    return OLD_PONDS.flatMap((name) => [`/${name}`, `/${name}/index.html`])
+      .map((source) => ({ source, destination: '/', permanent: false }));
   },
   async rewrites() {
     return {
