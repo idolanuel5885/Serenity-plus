@@ -37,28 +37,34 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 #sheet{--ink:#2b2620;--soft:#6b6b68;--line:rgba(43,38,32,.18);--indigo:#2F6FD6;position:absolute;left:12px;right:12px;bottom:12px;padding:26px 22px 18px;border-radius:22px;background:rgba(251,249,244,.97);
  box-shadow:0 8px 50px rgba(26,26,24,.07);transform:translateY(115%);transition:transform 1.3s cubic-bezier(.2,.8,.2,1);font-family:"Shippori Mincho",Georgia,serif;color:var(--ink);z-index:5}
 #sheet.on{transform:none}
-#sheet h3{font-weight:500;font-size:21px;margin:0 0 6px;letter-spacing:.02em}
-#sheet p{margin:0 0 16px;color:var(--soft);font-size:14.5px;line-height:1.6}
-#sheet ol{margin:0 0 16px;padding:0;list-style:none;font-size:15px;line-height:1.5}
-#sheet ol li{margin:0 0 10px;padding-left:34px;text-indent:-34px}
-#sheet ol i{font-style:normal;font-weight:500}
-#sheet .ic{width:18px;height:18px;color:#2F6FD6;fill:#2F6FD6;vertical-align:-3px;margin:0 2px}
-#sheet .ic path,#sheet .ic rect{fill:none}
-#sheet ol b{display:inline-block;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);text-align:center;line-height:22px;font-size:12px;margin-right:10px;font-weight:400}
-#sheet .opt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;margin:0 0 8px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#fff;font:400 16px "Shippori Mincho",Georgia,serif;color:var(--ink);cursor:pointer}
-#sheet .opt span{color:var(--soft);font-size:14px}
-#sheet .opt.main{background:var(--ink);color:#FBF9F4;border-color:var(--ink);justify-content:center}
-#sheet .opt.quiet{border:0;background:none;color:var(--soft);justify-content:center}
-#sheet .opt[hidden],#sheet .own[hidden]{display:none}#sheet .opt.now{border-color:var(--ink)}#sheet .opt:disabled{opacity:.5}#sheet .own{display:flex;gap:8px;margin:0 0 8px}#sheet .own input{flex:1;min-width:0;height:50px;border-radius:12px;border:1px solid var(--line);background:#fff;font:400 18px "Shippori Mincho",Georgia,serif;color:var(--ink);text-align:center;padding:0 12px}#sheet .own .opt{flex:0 0 110px;margin:0}
-#sheet .opt:focus-visible{outline:2px solid var(--indigo)}
-#sheet ol b,#sheet .dotsb,#sheet .ic{text-indent:0}
-#sheet .aside{font-size:13px;margin:-6px 0 16px;color:var(--soft)}
-#sheet .aside .ic{width:15px;height:15px}
-#sheet .dotsb{display:inline-flex;align-items:center;justify-content:center;width:26px;height:20px;border-radius:10px;background:rgba(47,111,214,.1);color:#2F6FD6;font-weight:600;letter-spacing:1px;font-size:13px;vertical-align:1px;margin:0 2px}
-#sheet .point{position:absolute;right:24px;bottom:-4px;width:22px;height:26px;color:#2F6FD6;opacity:.85}
-#sheet .point.l{right:auto;left:calc(29vw - 23px)}
+:is(#sheet,#inst) h3{font-weight:500;font-size:21px;margin:0 0 6px;letter-spacing:.02em}
+:is(#sheet,#inst) p{margin:0 0 16px;color:var(--soft);font-size:14.5px;line-height:1.6}
+#inst ol{margin:0 0 16px;padding:0;list-style:none;font-size:15px;line-height:1.5}
+#inst ol li{margin:0 0 10px;padding-left:34px;text-indent:-34px}
+#inst ol i{font-style:normal;font-weight:500}
+#inst .ic{width:18px;height:18px;color:#2F6FD6;fill:#2F6FD6;vertical-align:-3px;margin:0 2px}
+#inst .ic path,#inst .ic rect{fill:none}
+#inst ol b{display:inline-block;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);text-align:center;line-height:22px;font-size:12px;margin-right:10px;font-weight:400}
+:is(#sheet,#inst) .opt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;margin:0 0 8px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#fff;font:400 16px "Shippori Mincho",Georgia,serif;color:var(--ink);cursor:pointer}
+:is(#sheet,#inst) .opt span{color:var(--soft);font-size:14px}
+:is(#sheet,#inst) .opt.main{background:var(--ink);color:#FBF9F4;border-color:var(--ink);justify-content:center}
+:is(#sheet,#inst) .opt.quiet{border:0;background:none;color:var(--soft);justify-content:center}
+:is(#sheet,#inst) .opt[hidden],#sheet .own[hidden]{display:none}:is(#sheet,#inst) .opt.now{border-color:var(--ink)}:is(#sheet,#inst) .opt:disabled{opacity:.5}#sheet .own{display:flex;gap:8px;margin:0 0 8px}#sheet .own input{flex:1;min-width:0;height:50px;border-radius:12px;border:1px solid var(--line);background:#fff;font:400 18px "Shippori Mincho",Georgia,serif;color:var(--ink);text-align:center;padding:0 12px}#sheet .own .opt{flex:0 0 110px;margin:0}
+:is(#sheet,#inst) .opt:focus-visible{outline:2px solid var(--indigo)}
+#inst ol b,#inst .dotsb,#inst .ic{text-indent:0}
+#inst .aside{font-size:13px;margin:-6px 0 16px;color:var(--soft)}
+#inst .aside .ic{width:15px;height:15px}
+#inst .dotsb{display:inline-flex;align-items:center;justify-content:center;width:26px;height:20px;border-radius:10px;background:rgba(47,111,214,.1);color:#2F6FD6;font-weight:600;letter-spacing:1px;font-size:13px;vertical-align:1px;margin:0 2px}
+#inst .point{position:absolute;right:24px;bottom:-4px;width:22px;height:26px;color:#2F6FD6;opacity:.85}
+#inst .point.l{right:auto;left:calc(29vw - 23px)}
 .film #cb{display:none}
 #sheet:not(.on){box-shadow:none}
+/* a phone's browser: how to install, then open from the icon. Nothing else */
+#inst{--ink:#2b2620;--soft:#6b6b68;--line:rgba(43,38,32,.18);--indigo:#2F6FD6;display:none;position:fixed;inset:0;z-index:9;overflow:auto;background:#fcfcfc;font-family:"Shippori Mincho",Georgia,serif;color:var(--ink)}
+.installing #inst{display:flex}.installing #stage,.installing #wait,.installing #tap,.installing #tb,.installing #cb{display:none!important}
+#inst>div{box-sizing:border-box;width:100%;max-width:420px;margin:auto;padding:max(28px,env(safe-area-inset-top)) 28px 44px}
+#inst .icon{display:block;width:76px;height:76px;margin:0 auto 12px;border-radius:17px;box-shadow:0 2px 14px rgba(26,26,24,.14)}#inst .name{margin:0 0 30px;text-align:center;font-size:14px;color:var(--ink)}
+#inst h3{font-size:23px;line-height:1.35;margin:0 0 8px}#inst p{font-size:15.5px}#inst ol{font-size:16px;margin:0 0 18px}#inst ol li{margin:0 0 14px}#inst .after{text-align:center}
 #rw{position:absolute;inset:0;width:390px;height:844px}
 /* the frog and its lily sit right of the frame's middle; move the picture and its rings so they stand under the words (Ido, 26 Dec) */
 #wv,#wf,#rw{transform:translateX(-18px) scale(1.1)}
@@ -128,6 +134,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 </div>
 <div id="wait" role="status" aria-label="Loading"></div><div id="lost">The pictures didn’t load. Please refresh the page.</div>
 <button id="tap" type="button" aria-label="Tap the water"></button>
+<div id="inst"><div></div></div>
 <button id="cb" type="button" lang="he" aria-expanded="false" aria-controls="cm">קאטים</button>
 <div id="cm" dir="rtl" lang="he" hidden><button type="button" data-k="a"><b>1 ל־2</b><span>מהוולקאם למפה</span></button><button type="button" data-k="b"><b>2 ל־3</b><span>האגם נלחץ, ונכנסים</span></button><button type="button" data-k="c"><b>4 ל־5</b><span>על הטיפוס</span></button><button type="button" data-k="d"><b>יום 2+</b><span>בוחרים לילי, היא שוחה אליו</span></button><button type="button" data-k="g"><b>יום 2+</b><span>בוחרים את העלה שלה, על הנשימה</span></button><button type="button" data-k="e"><b>9 ל־10</b><span>על הצלילה, כל פעם מעלה אחר</span></button><button type="button" data-k="f"><b>10 ל־11</b><span>על האדווה</span></button></div>
 <button id="tb" type="button" lang="he" aria-expanded="false" aria-controls="tm">בדיקה</button>
@@ -442,12 +449,12 @@ onTap(x, y) { this.wake(); const t = this.now(), u = t - this.at, p = this.phase
 openSheet(html, bind) { const el = document.getElementById('sheet'); el.innerHTML = html; bind(el); this.sheetOpen = true; document.body.classList.add('sheeton'); requestAnimationFrame(() => el.classList.add('on')); }
 closeSheet() { document.getElementById('sheet').classList.remove('on'); setTimeout(() => { this.sheetOpen = false; document.body.classList.remove('sheeton'); }, 400); }
 openWhen(next, change) { const rem = STORE.load().rem, on = change ? rem : null, opt = (w, name) => `<button class="opt${on === WHEN[w] ? ' now' : ''}" data-w="${w}">${name} <span>${short(WHEN[w])}</span></button>`, own = on && !Object.values(WHEN).includes(on); if (REMIND.can()) REMIND.load().catch(() => {});
-  this.openSheet(`<h3>${change ? 'When should the pond remind you?' : 'When will you sit tomorrow?'}</h3><p>${change ? 'One quiet notification, only on days you haven’t sat yet.' : 'Choosing a time makes it easier to keep.'}</p>
+  this.openSheet(`<h3>${change ? 'When should the pond remind you?' : 'When will you sit tomorrow?'}</h3><p>${change ? 'One quiet notification, only on days you haven’t sat yet.' : REMIND.can() ? 'The pond will send one quiet notification then, only if you haven’t sat yet.' : 'Choosing a time makes it easier to keep.'}</p>
     ${opt('morning', 'Morning')}${opt('midday', 'Midday')}${opt('evening', 'Evening')}<button class="opt${own ? ' now' : ''}" data-x="other">Another time <span>${own ? short(on) : ''}</span></button>
     <div class="own" hidden><input type="time" value="${own ? on : '08:00'}" aria-label="Time"><button class="opt main" data-x="set">Set</button></div>
     <button class="opt quiet" data-w="later">${change ? (rem ? 'Turn reminders off' : 'Not now') : "I'll decide later"}</button>`,
   el => { const pick = w => { if (change) { if (w === 'later') { if (rem) REMIND.off(); this.closeSheet(); next(); } else { STORE.set({ when: w }); this.askRemind(clock(w), next); } return; }
-      this.when = w; STORE.set({ when: w }); this.closeSheet(); setTimeout(() => { const keep = () => standalone() ? next() : this.openKeep(next); clock(w) && REMIND.can() ? this.openRemind(keep) : keep(); }, 1000); };
+      this.when = w; STORE.set({ when: w }); const on = () => setTimeout(next, 800); if (clock(w) && REMIND.can()) { this.askRemind(clock(w), on); return; } this.closeSheet(); on(); };
     el.querySelectorAll('[data-w]').forEach(b => b.onclick = () => pick(b.dataset.w)); const own = el.querySelector('.own'); el.querySelector('[data-x=other]').onclick = e => { e.currentTarget.hidden = true; own.hidden = false; }; el.querySelector('[data-x=set]').onclick = () => { const v = own.querySelector('input').value; if (clock(v)) pick(v); }; }); }
 openRemind(next) { const t = clock(STORE.load().when); STORE.set({ remAsked: true }); REMIND.load().catch(() => {}); this.openSheet(`<h3>A reminder at ${short(t)}?</h3><p>One quiet notification, only on days you haven’t sat yet.</p><button class="opt main" data-k="1">Remind me</button><button class="opt quiet" data-k="0">No, thanks</button>`,
   el => { el.querySelector('[data-k="0"]').onclick = () => { this.closeSheet(); setTimeout(next, 800); }; el.querySelector('[data-k="1"]').onclick = () => this.askRemind(t, () => setTimeout(next, 800)); }); }
@@ -455,34 +462,6 @@ openRemind(next) { const t = clock(STORE.load().when); STORE.set({ remAsked: tru
 async askRemind(t, next) { const el = document.getElementById('sheet'), p = REMIND.on(t); el.querySelectorAll('button').forEach(b => { b.disabled = true; }); const how = await p; STORE.set({ remAsked: true }); if (how === 'on') { this.closeSheet(); next(); return; }
   el.innerHTML = how === 'denied' ? '<h3>Notifications are off</h3><p>The phone isn’t letting the pond send any. You can allow them in its settings, under Notifications.</p><button class="opt main" data-k="0">All right</button>' : '<h3>That didn’t work</h3><p>The pond couldn’t be reached. Try again in a moment.</p><button class="opt main" data-k="1">Try again</button><button class="opt quiet" data-k="0">Not now</button>';
   el.querySelector('[data-k="0"]').onclick = () => { this.closeSheet(); next(); }; const again = el.querySelector('[data-k="1"]'); if (again) again.onclick = () => this.askRemind(t, next); }
-// before the first sit (Ido, 27 Dec) a phone's browser is asked to install the pond, because an iPhone lets only the icon send reminders. When to sit tomorrow, and the reminder, are asked after the first sit, in the pond that can already send them
-// someone who goes on in the browser is asked to install again after the sit
-mustInstall() { const s = STORE.load(); return !CUTS && (IOS || ANDROID) && !standalone() && !s.G.length && !s.asked; }
-openFirst(next) { let added = false; try { added = !!localStorage.getItem(KEY + '-added'); } catch (e) {} if (added) this.openAdded(next); else this.openKeep(next, null, true); }
-openAdded(next) { try { localStorage.setItem(KEY + '-added', '1'); } catch (e) {} this.openSheet('<h3>Now open the pond from its icon</h3><p>It’s on your Home Screen, next to your other apps. Your first sit is waiting there. You can close this page.</p><button class="opt quiet" data-k="how">I can’t find it</button><button class="opt quiet" data-k="0">Continue here ' + (REMIND.can() ? 'instead' : 'without reminders') + '</button>',
-  el => { el.querySelector('[data-k=how]').onclick = () => this.openKeep(next, null, true); el.querySelector('[data-k="0"]').onclick = () => { this.closeSheet(); setTimeout(next, 800); }; }); }
-openKeep(next, kind, first) { kind = kind || installKind(); this.keepKind = first ? kind : null; const at = clock(STORE.load().when), why = first ? 'The pond lives there like an app, and that’s how it can remind you to sit.' : IOS && at ? `Add it to your Home Screen. Your lotus comes along, and the pond can remind you at ${short(at)}.` : 'Add it to your Home Screen. Your lotus comes along.'; if (kind === 'inapp') { CARRY.moving = true; CARRY.last = ''; CARRY.put(STORE.load()); }
-  const SHARE = '<svg class="ic" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 2v12M6 6l4-4 4 4M4 10H3v10h14V10h-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const ADD = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 6.5v7M6.5 10h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-  const DOTS = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="4" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="10" cy="16" r="1.6"/></svg>';
-  const MORE = '<span class="dotsb" aria-label="three dots">···</span>';
-  const MENU = '<span class="dotsb" aria-label="the menu"><svg viewBox="0 0 16 12" width="14" height="11" aria-hidden="true"><path d="M1 1.5h14M1 6h10M1 10.5h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg></span>';
-  const POINT = '<svg class="point" viewBox="0 0 22 26" aria-hidden="true"><path d="M11 2v20M3 15l8 8 8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const last = '<li><b>3</b>Tap <i>Add</i>, then open the pond from there</li>', later2 = `<button class="opt quiet" data-k="0">${first ? 'Continue without it' : 'Not now'}</button>`, added = `<button class="opt main" data-k="1">I've added it</button>${later2}`;
-  let body;
-  if (kind === 'inapp') body = `<p>This page opened inside another app, and that app can't put it on your Home Screen. Open it in ${ANDROID ? 'Chrome' : 'Safari'} first.</p><ol><li><b>1</b>Tap ${MORE} or the menu in this app's browser</li><li><b>2</b>Choose <i>Open in ${ANDROID ? 'Chrome' : 'Safari'}</i> (or <i>Open in browser</i>)</li></ol>${ANDROID ? '<button class="opt main" data-x="chrome">Open in Chrome</button>' : ''}<button class="opt${ANDROID ? '' : ' main'}" data-x="copy">Copy the link</button>${later2}`;
-  else if (kind === 'android') body = `<p>${why}</p><button class="opt main" data-x="prompt">Add to Home Screen</button>${later2}`;
-  else if (kind === 'android-menu') body = `<p>${why}</p><ol><li><b>1</b>Tap the menu ${DOTS} at the top of Chrome</li><li><b>2</b>Choose <i>Add to Home screen</i> (or <i>Install app</i>)</li>${last}</ol>${added}`;
-  else if (kind === 'ios27') body = `<p>${why}</p><ol><li><b>1</b>Tap the menu ${MENU} at the left end of the address bar, at the bottom</li><li><b>2</b>Tap <i>Share</i> ${SHARE}, then <i>View More</i>, then <i>Add to Home Screen</i> ${ADD}</li>${last}</ol><p class="aside">Bar shrunk? Tap the address first. Share button ${SHARE} in Safari's bar? Tap that instead.</p>${added}${POINT.replace('class="point"', 'class="point l"')}`;
-  else if (kind === 'ios') body = `<p>${why}</p><ol><li><b>1</b>Tap the Share button ${SHARE} in Safari's bar</li><li><b>2</b>Scroll down, choose <i>Add to Home Screen</i> ${ADD}</li>${last}</ol>${added}`;
-  else if (kind === 'ios-other') body = `<p>${why}</p><ol><li><b>1</b>Tap the Share button ${SHARE} in your browser's address bar (or find <i>Share</i> in its menu)</li><li><b>2</b>Scroll down, choose <i>Add to Home Screen</i> ${ADD}</li>${last}</ol>${added}`;
-  else body = `<p>${why}</p><ol><li><b>1</b>Tap ${MORE} next to the address bar, at the bottom</li><li><b>2</b>Tap <i>Share</i> ${SHARE}, scroll down, choose <i>Add to Home Screen</i> ${ADD}</li>${last}</ol><p class="aside">No ${MORE}? Tap the Share button ${SHARE} in Safari's bar instead.</p>${added}${POINT}`;
-  const done = () => { if (CARRY.moving) { CARRY.moving = false; CARRY.last = ''; try { const u = new URL(location.href); u.searchParams.delete('pond'); u.searchParams.delete('move'); history.replaceState(history.state, '', u.href); } catch (e) {} CARRY.put(STORE.load()); } this.closeSheet(); setTimeout(next, 800); };
-  this.openSheet(`<h3>${!first ? 'Keep the pond close' : kind === 'inapp' ? `First, open the pond in ${ANDROID ? 'Chrome' : 'Safari'}` : 'First, put the pond on your Home Screen'}</h3>${body}`, el => { el.querySelectorAll('[data-k]').forEach(b => b.onclick = first && b.dataset.k === '1' ? () => this.openAdded(next) : done);
-    el.querySelectorAll('[data-x]').forEach(b => b.onclick = async () => { const x = b.dataset.x;
-      if (x === 'prompt') { const ev = window.__bip; if (!ev) { this.openKeep(next, 'android-menu', first); return; } window.__bip = null; try { ev.prompt(); const c = await ev.userChoice; if (c && c.outcome === 'accepted') { if (first) this.openAdded(next); else done(); } else if (first) this.openKeep(next, 'android-menu', first); } catch (e) { this.openKeep(next, 'android-menu', first); } }
-      else if (x === 'chrome') { const u = new URL(location.href); location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u.href)};end`; }
-      else if (x === 'copy') { let ok = false; try { await navigator.clipboard.writeText(location.href); ok = true; } catch (e) {} if (!ok) { try { const t = document.createElement('textarea'); t.value = location.href; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (e) {} } b.textContent = ok ? `Copied. Paste it into ${ANDROID ? 'Chrome' : 'Safari'}` : location.href; } }); }); }
 /* drawing */
 // two of the nine lilies are green, another two each time: one near, one far. A lily keeps its colour in the close shot too
 leaf(g, k, x, y, s, a) { const i = GREENS.indexOf(k); if (i < 0) { this.pad(g, x, y, s, a); return; } const e = this.el(i ? 'iGreenB' : 'iGreenA'); if (!e.naturalWidth) return; const w = 290 * s, h = w * e.naturalHeight / e.naturalWidth * .56; g.globalAlpha = a; g.drawImage(e, x - w / 2, y - h * .46, w, h); g.globalAlpha = 1; }
@@ -651,7 +630,40 @@ home(g, u, t) { const k = this.o.k, o = SLOT[k], a = [o.x + 99 * o.s, o.y + 83 *
 renderVals() { return { ...this.r, tap: this.tap }; }
 }
 
+/* in a phone's browser there is no pond, only how to install it and then "open it from the icon" (Ido, 27 Dec): an iPhone lets only the icon send reminders, and the welcome plays undisturbed there. The address carries the pond, so an older one comes along (see CARRY).
+   ?open skips this, for looking at the film in a phone's browser. The comparison pages, ?cuts and computers are not stopped */
+const INSTALL = { kind: null,
+  needed: () => !CUTS && !Q.has('open') && (IOS || ANDROID) && !standalone() && /^\/(demo\/?|demo\/index\.html|pondtest\/?)?$/.test(location.pathname),
+  start() { document.body.classList.add('installing'); let added = false; try { added = !!localStorage.getItem(KEY + '-added'); } catch (e) {} if (added && !INAPP) this.added(); else this.steps();
+    addEventListener('beforeinstallprompt', () => setTimeout(() => { if (this.kind === 'android-menu') this.steps(); }, 0)); addEventListener('appinstalled', () => this.added()); },      // Android may offer its own install button only a moment later: then use it
+  show(html) { const el = document.querySelector('#inst>div'); el.innerHTML = `<img class="icon" src="/flow/icon-192.png" alt=""><p class="name">${TEST ? 'Pond test' : 'Serenity Pond'}</p>` + html; document.getElementById('inst').scrollTop = 0; return el; },
+  added() { this.kind = null; try { localStorage.setItem(KEY + '-added', '1'); } catch (e) {}
+    this.show('<div class="after"><h3>Now open it from your Home Screen</h3><p>Close this page, find this icon among your apps, and tap it. The pond is waiting there.</p><button class="opt quiet" data-x="again">Show me the steps again</button></div>').querySelector('[data-x]').onclick = () => this.steps(); },
+  steps(kind) { kind = this.kind = kind || installKind(); const app = ANDROID ? 'Chrome' : 'Safari'; if (kind === 'inapp') { CARRY.moving = true; CARRY.last = ''; CARRY.put(STORE.load()); }
+    const SHARE = '<svg class="ic" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 2v12M6 6l4-4 4 4M4 10H3v10h14V10h-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const ADD = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 6.5v7M6.5 10h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    const DOTS = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="4" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="10" cy="16" r="1.6"/></svg>';
+    const MORE = '<span class="dotsb" aria-label="three dots">···</span>';
+    const MENU = '<span class="dotsb" aria-label="the menu"><svg viewBox="0 0 16 12" width="14" height="11" aria-hidden="true"><path d="M1 1.5h14M1 6h10M1 10.5h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg></span>';
+    const POINT = '<svg class="point" viewBox="0 0 22 26" aria-hidden="true"><path d="M11 2v20M3 15l8 8 8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const li = (...a) => '<ol>' + a.map((x, i) => `<li><b>${i + 1}</b>${x}</li>`).join('') + '</ol>', add = 'Tap <i>Add</i>', done = '<button class="opt main" data-x="added">I’ve added it</button>', scroll = `Scroll down, choose <i>Add to Home Screen</i> ${ADD}`;
+    const body = {
+      inapp: () => `<p>This page opened inside another app, which can’t put the pond on your Home Screen.</p>${li(`Tap ${MORE} or the menu in this app’s browser`, `Choose <i>Open in ${app}</i> (or <i>Open in browser</i>)`)}${ANDROID ? '<button class="opt main" data-x="chrome">Open in Chrome</button>' : ''}<button class="opt${ANDROID ? '' : ' main'}" data-x="copy">Copy the link</button>`,
+      android: () => '<button class="opt main" data-x="prompt">Add to Home Screen</button>',
+      'android-menu': () => li(`Tap the menu ${DOTS} at the top of Chrome`, 'Choose <i>Add to Home screen</i> (or <i>Install app</i>)', add) + done,
+      ios27: () => li(`Tap the menu ${MENU} at the left end of the address bar, at the bottom`, `Tap <i>Share</i> ${SHARE}, then <i>View More</i>, then <i>Add to Home Screen</i> ${ADD}`, add) + `<p class="aside">Bar shrunk? Tap the address first. Share button ${SHARE} in Safari’s bar? Tap that instead.</p>` + done + POINT.replace('class="point"', 'class="point l"'),
+      ios26: () => li(`Tap ${MORE} next to the address bar, at the bottom`, `Tap <i>Share</i> ${SHARE}, scroll down, choose <i>Add to Home Screen</i> ${ADD}`, add) + `<p class="aside">No ${MORE}? Tap the Share button ${SHARE} in Safari’s bar instead.</p>` + done + POINT,
+      ios: () => li(`Tap the Share button ${SHARE} in Safari’s bar`, scroll, add) + done,
+      'ios-other': () => li(`Tap the Share button ${SHARE} in your browser’s address bar (or find <i>Share</i> in its menu)`, scroll, add) + done }[kind]();
+    const el = this.show(`<h3>${kind === 'inapp' ? `First, open this page in ${app}` : 'Put the pond on your Home Screen'}</h3>${kind === 'inapp' ? '' : '<p>The pond opens from there, like an app.</p>'}${body}`);
+    el.querySelectorAll('[data-x]').forEach(b => b.onclick = async () => { const x = b.dataset.x;
+      if (x === 'added') this.added();
+      else if (x === 'prompt') { const ev = window.__bip; window.__bip = null; try { ev.prompt(); const c = await ev.userChoice; if (c && c.outcome === 'accepted') this.added(); else this.steps('android-menu'); } catch (e) { this.steps('android-menu'); } }
+      else if (x === 'chrome') { const u = new URL(location.href); location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u.href)};end`; }
+      else if (x === 'copy') { let ok = false; try { await navigator.clipboard.writeText(location.href); ok = true; } catch (e) {} if (!ok) { try { const t = document.createElement('textarea'); t.value = location.href; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (e) {} } b.textContent = ok ? `Copied. Paste it into ${app}` : location.href; } }); } };
+
 (function () {
+  if (INSTALL.needed()) { INSTALL.start(); return; }
   const stage = document.getElementById('stage'), ios = /iP(hone|ad|od)/.test(navigator.userAgent), home = navigator.standalone === true;
   function fit() { const w = innerWidth, h = ios && home ? Math.max(innerHeight, screen.height) : innerHeight, k = Math.min(w / 390, h / 844); stage.style.transform = `translate(${(w - 390 * k) / 2}px,${(h - 844 * k) / 2}px) scale(${k})`; stage.classList.toggle('soft', w - 390 * k > 4); }
   addEventListener('resize', fit); fit();
@@ -671,8 +683,7 @@ renderVals() { return { ...this.r, tap: this.tap }; }
       if (v.currentTime === last) { still += dt; if (Math.floor(still / 600) > Math.floor((still - dt) / 600)) v.play().catch(() => {}); } else { still = 0; last = v.currentTime; }
       if (still > 2500 || now - t0 > 9000) { try { v.currentTime = Math.max(0, (v.duration || 4.06) - .05); } catch (e) {} v.pause(); said(); return; } requestAnimationFrame(w); }; requestAnimationFrame(w); };
   v.addEventListener('ended', said);
-  let gate = !again && pond.mustInstall();      // nothing moves until the question about the Home Screen is answered
-  const tap = e => { if (gate) return; if (!cm.hidden) { cm.hidden = true; return; } if (!tm.hidden) { tm.hidden = true; tb.setAttribute('aria-expanded', 'false'); return; } if (PAN.moved >= 12) { PAN.moved = 0; return; } if (st === 'gone') { const b = stage.getBoundingClientRect(), k = b.width / 390; e && e.detail ? pond.onTap((e.clientX - b.left) / k, (e.clientY - b.top) / k) : pond.onTap(); } else if (st === 'idle') leap(); else if (st === 'leap' && v.paused) v.play().catch(() => {}); else if (st === 'said' && performance.now() - saidAt > 1500) done(); };
+  const tap = e => { if (!cm.hidden) { cm.hidden = true; return; } if (!tm.hidden) { tm.hidden = true; tb.setAttribute('aria-expanded', 'false'); return; } if (PAN.moved >= 12) { PAN.moved = 0; return; } if (st === 'gone') { const b = stage.getBoundingClientRect(), k = b.width / 390; e && e.detail ? pond.onTap((e.clientX - b.left) / k, (e.clientY - b.top) / k) : pond.onTap(); } else if (st === 'idle') leap(); else if (st === 'leap' && v.paused) v.play().catch(() => {}); else if (st === 'said' && performance.now() - saidAt > 1500) done(); };
 
   document.body.classList.toggle('film', !CUTS); document.body.classList.toggle('test', TEST);
   buildLattice();
@@ -699,10 +710,7 @@ renderVals() { return { ...this.r, tap: this.tap }; }
   tapEl.addEventListener('pointerup', up); tapEl.addEventListener('pointercancel', up);
   const assets = Promise.all([...document.querySelectorAll('#stage img')].map(one)), first = new Image(); first.src = v.poster;
   assets.then(() => pond.componentDidMount(), () => { document.getElementById('wait').style.display = 'none'; document.getElementById('lost').style.display = 'block'; });
-  const open = () => { document.body.classList.add('ready'); document.getElementById('tap').addEventListener('click', tap); const hint = () => setTimeout(() => { if (st === 'idle') wel.classList.add('hint'); }, 1500);
-    if (!gate) { hint(); return; } wel.classList.add('said'); setTimeout(() => pond.openFirst(() => { gate = false; wel.classList.remove('said'); hint(); }), 1400);
-    // Android may offer its own install button only a moment later: then use it
-    addEventListener('beforeinstallprompt', () => setTimeout(() => { if (gate && pond.keepKind === 'android-menu') pond.openFirst(() => { gate = false; wel.classList.remove('said'); hint(); }); }, 0)); };
+  const open = () => { document.body.classList.add('ready'); document.getElementById('tap').addEventListener('click', tap); setTimeout(() => { if (st === 'idle') wel.classList.add('hint'); }, 1500); };
   again ? assets.then(open, () => {}) : one(first).then(open, open);
 })();
 </script>
