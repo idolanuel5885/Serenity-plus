@@ -275,7 +275,7 @@ const STORE = { mem: null,
   load() { let o = null; try { o = JSON.parse(this.raw()); } catch (e) {} o = o || this.mem || {}; const ok = k => Number.isInteger(k) && k >= 0 && k < 9;
     const G = Array.isArray(o.G) ? o.G.filter((k, i, a) => ok(k) && a.indexOf(k) === i) : [], free = SLOT.map((_, k) => k).filter(k => !G.includes(k)), g = Array.isArray(o.greens) && o.greens.length === 2 && o.greens.every(ok) ? o.greens : null;
     return { v: 1, id: /^[pt][a-z0-9]{10}$/.test(o.id) ? o.id : null, G, days: Array.isArray(o.days) ? o.days : [], last: G.length && Number.isInteger(o.last) ? o.last : null, seat: G.length && free.length ? (free.includes(o.seat) ? o.seat : free[0]) : null, greens: g, when: o.when || null, asked: !!o.asked, rem: clock(o.rem) ? o.rem : null, remAsked: !!o.remAsked,
-      len: LENS.includes(o.len) ? o.len : TEST ? 10 : 300, sit: o.sit && ok(o.sit.k) && o.sit.N > 0 ? o.sit : null, unseen: G.includes(o.unseen) ? o.unseen : null }; },
+      len: LENS.includes(o.len) ? o.len : TEST ? 10 : 300, sit: o.sit && ok(o.sit.k) && o.sit.N > 0 ? o.sit : null, unseen: G.includes(o.unseen) ? o.unseen : null, bell: o.bell > 0 ? o.bell : 0 }; },
   save(o) { this.mem = o; if (CUTS) return; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} this.seen = this.raw(); CARRY.put(this.load()); },
   set(o) { this.save(Object.assign(this.load(), o)); } };
 // on an iPhone the Home Screen app shares nothing with Safari, and a browser inside another app shares nothing with the real one. So the pond travels in the address, ?pond=…, and the new place takes it once, into an empty pond
@@ -294,6 +294,8 @@ if (!STORE.load().id) STORE.set({ id: (TEST ? 't' : 'p') + Array.from(crypto.get
 if (!STORE.load().greens) STORE.set({ greens: [Math.floor(Math.random() * 4), 4 + Math.floor(Math.random() * 5)] });
 CARRY.put(STORE.load());
 // already sat today? (a day ahead counts too: someone who flew west)
+const LATE = 30 * 60e3;      // a page the phone threw away behind a locked screen: back within half an hour of the bell (some keep sitting), the lotus still opens in front of you
+const OPEN = 32.5;      // seconds from the bell to the open lotus (hop, born and GROW in sit)
 const satOn = (o, d) => o.last === d || o.last === d + 1;
 // no green lilies (Ido, 26 Dec: lotuses growing behind them looked wrong). All nine are the two-stroke ink lilies; the saved pair is ignored. ?green=1,4 still shows them, for comparing
 const GREENS = Q.get('green') ? Q.get('green').split(',').map(Number) : [];
@@ -390,7 +392,7 @@ constructor(p) { super(p); this.r = {}; NAMES.forEach(n => { this.r[n] = { curre
 now() { return (window.__clock ? window.__clock() : performance.now()) / 1000; }
 el(n) { return this.r[n].current; }
 componentDidMount() { this.D = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); const c = this.el('c'); c.width = 390 * this.D; c.height = 844 * this.D; BEND.init(this.D); SKIN.init(this.D);
-  this.G = []; this.seat = null; this.k = 0; this.mend(); SITS.send(); REMIND.sync(); addEventListener('online', () => SITS.send()); this.enter(); this.setLen(); this.loadSound(); let last = 0; const step = () => { requestAnimationFrame(step); const q = performance.now(); if (this.still && q - last < 48) return; last = q; this.frame(); }; step();      // eyes closed: 20 pictures a second are enough, and the phone stays cool
+  this.G = []; this.seat = null; this.k = 0; SITS.send(); REMIND.sync(); addEventListener('online', () => SITS.send()); this.enter(this.late ? null : { map: 1 }); this.setLen(); this.loadSound(); let last = 0; const step = () => { requestAnimationFrame(step); const q = performance.now(); if (this.still && q - last < 48) return; last = q; this.frame(); }; step();      // eyes closed: 20 pictures a second are enough, and the phone stays cool
   if (!CUTS) BELL.el().addEventListener('timeupdate', () => this.beat()); }
 setLen(n) { if (n) STORE.set({ len: n }); this.len = CUTS ? 300 : STORE.load().len; BELL.ready(this.len); }
 // the frog is on the lily and looks at you: how long? Touching a number is the beginning; the last one is ringed
@@ -401,27 +403,35 @@ begin(k) { if (CUTS) return; const N = this.len; this.run = { k, N, day: today()
 // when its eyes begin to close, on the clock of the shot
 e0() { return CUTS || this.o.woke ? (this.o.climb ? 3.7 : .75) : this.o.began === undefined ? 1e9 : this.o.began + LEAD - 1.8; }
 // called by the sound itself, also with the phone locked
-beat() { const r = this.run, a = BELL.a; if (!r || r.rung || !BELL.on) return; const c = BELL.at(); if (c >= r.N - .05 && (r.set || document.hidden)) { LOG.add('bell, from the file' + (document.hidden ? ', screen off' : '') + ', ' + ((Date.now() - r.t0) / 1000 - r.N).toFixed(1) + ' s off'); this.rung(); } else if (Date.now() - r.saved > 4000) { r.saved = Date.now(); STORE.set({ sit: { k: r.k, N: r.N, day: r.day, at: c, t0: r.t0, extra: r.extra } }); } }
-rung() { const r = this.run; if (!r || r.rung) return; r.rung = true; SITS.add(r.day, r.t0, r.N); if (r.extra) STORE.set({ sit: null }); else this.keep(r.k); }
+beat() { const r = this.run, a = BELL.a; if (!r || r.rung || !BELL.on) return; const c = BELL.at(); if (c >= r.N - .05 && (r.set || document.hidden)) { LOG.add('bell, from the file' + (document.hidden ? ', screen off' : '') + ', ' + ((Date.now() - r.t0) / 1000 - r.N).toFixed(1) + ' s off'); this.rung(); } else if (Date.now() - r.saved > 4000) { r.saved = Date.now(); STORE.set({ sit: { k: r.k, N: r.N, day: r.day, at: c, t0: r.t0, extra: r.extra, hid: document.hidden } }); } }
+rung() { const r = this.run; if (!r || r.rung) return; r.rung = true; SITS.add(r.day, r.t0, r.N); if (r.extra) STORE.set({ sit: null }); else this.keep(r.k, r.t0 + r.N * 1000, document.hidden); }
 // the bell on screen: the file rings it. If the phone stopped the file, ring it here
 strike() { const r = this.run, a = BELL.a; if (this.o.woke) return; if (!r) { this.play('bell', .9); return; } if (!r.rung && (a.paused || BELL.at() < r.N - 1.5)) { LOG.add('bell, from the page (the file had stopped)'); BELL.stop(); this.play('bell', .9); } else if (!r.rung) LOG.add('bell, from the file, screen on, ' + (BELL.at() - r.N).toFixed(1) + ' s apart'); this.rung(); }
 // where the picture stands: x seconds into the silence, or just after the bell
-sitAt(x, woke) { const N = this.run ? this.run.N : 5; if (woke) this.go('sit', { climb: true, N, woke, extra: !!(this.run && this.run.extra) }); this.tapAt = null; this.at = this.now() - (this.e0() + 1.8 + (woke ? N + .8 : x)); this.did.shut = 1; }
-hid() { const r = this.run; if (r) { r.was = this.phase === 'sit' && this.did.bell ? 'after' : 'before'; LOG.add('screen off, or left the app'); } }
+sitAt(x, woke) { const N = this.run ? this.run.N : 5; if (woke) this.go('sit', { climb: true, N, woke, extra: !!(this.run && this.run.extra) }); this.tapAt = null; this.at = this.now() - (this.e0() + 1.8 + (woke ? N : x)); this.did.shut = 1; }
+hid() { const r = this.run, after = this.phase === 'sit' && !!this.did.bell; if (r) { r.was = after ? 'after' : 'before'; LOG.add('screen off, or left the app'); }
+  this.cut = null; if (CUTS || !after || this.o.extra || this.tapAt !== null) return; const u = this.now() - this.at, open = u - this.e0() - 1.8 - (this.o.N ?? (r ? r.N : 5)) > OPEN; this.cut = { u, open }; if (!open && !this.left) STORE.set({ unseen: this.k }); }
+// closed or reloaded by hand, not locked: the next opening is the welcome
+bye() { this.left = true; if (CUTS) return; const s = STORE.load(); if (s.unseen !== null || (s.sit && s.sit.hid)) STORE.set({ unseen: null, sit: s.sit && { ...s.sit, hid: false } }); }
+// locked or left between the bell and the open lotus: from the bell again, eyes closed. With the lotus already open, it stands as it was
+uncut() { const c = this.cut; this.cut = null; LOG.add(c.open ? 'back, the lotus is open' : 'back before the lotus had opened: from the bell again'); STORE.set({ unseen: null }); try { this.ac && this.ac.resume(); } catch (e) {} if (c.open) this.at = this.now() - c.u; else this.sitAt(0, true); }
 // back in front of the sit: the page's clock had stopped, so ask the wall clock
 resume() { const r = this.run, a = BELL.a, el = (Date.now() - r.t0) / 1000; LOG.add('back, ' + el.toFixed(0) + ' s in' + (r.rung ? ', bell already rung' : '')); try { this.ac && this.ac.resume(); } catch (e) {} if (SCREEN.want) SCREEN.keep(); if (r.was === 'after') return; r.set = true;
-  if (r.rung) { this.sitAt(0, true); return; } if (el >= r.N) { this.sitAt(r.N - .02); return; } if (a.paused || Math.abs(BELL.at() - el) > 1.5) { BELL.to(el); a.play().catch(() => {}); } this.sitAt(el); }
+  if (r.rung) { STORE.set({ unseen: null }); this.sitAt(0, true); return; } if (el >= r.N) { this.sitAt(r.N - .02); return; } if (a.paused || Math.abs(BELL.at() - el) > 1.5) { BELL.to(el); a.play().catch(() => {}); } this.sitAt(el); }
 leave() { LOG.add('ended early'); this.run = null; BELL.stop(); SCREEN.free(); STORE.set({ sit: null }); if (this.n) this.enter(); else this.go('swim', { from: 60 }); }
 // the phone threw the page away during a sit. If the sound had all but reached the bell, the sit counts; otherwise it was closed
-mend() { const s = STORE.load(), q = s.sit; if (!q) return; if (q.at < q.N * .95) { STORE.set({ sit: null }); return; } SITS.add(q.day, q.t0, q.N); if (q.extra || s.last === q.day || s.G.includes(q.k)) { STORE.set({ sit: null }); return; } this.G = s.G.slice(); this.sitDay = q.day; this.keep(q.k); }
-// opening the pond: day one starts on the map; every other day the frog is on the lily where it rested, waking, or still asleep if today's lotus has grown
+mend() { const s = STORE.load(), q = s.sit; if (!q) return; if (q.at < q.N * .95) { STORE.set({ sit: null }); return; } SITS.add(q.day, q.t0, q.N); if (q.extra || s.last === q.day || s.G.includes(q.k)) { STORE.set({ sit: null }); return; } this.G = s.G.slice(); this.sitDay = q.day; this.keep(q.k, q.t0 + q.N * 1000, !!q.hid); }
+// once, as the page loads: did the bell ring just now behind a locked screen, with nobody seeing the lotus open? Only then does the page open there. Anything older, or a reload, begins at the welcome with the lotus already standing
+missed() { this.mend(); const s = STORE.load(); if (s.unseen === null) return false; this.late = s.last === today() && Date.now() - s.bell < LATE; if (!this.late) STORE.set({ unseen: null }); LOG.add(this.late ? 'opened just after the bell: the lotus opens now' : 'opened long after the bell: the lotus is already there'); return this.late; }
+// opening the app: always the welcome, then the map (o.map), on every day (Ido, 27 Dec). From the map into the pond: on day one it swims; every other day the frog is on the lily where it rested, waking, or still asleep if today's lotus has grown
 enter(o) { const s = STORE.load(), d = today(); this.G = s.G.slice(); this.seat = s.seat; this.askedWhen = CUTS || s.asked; this.touch = this.drop = null; this.day = d; PAN.x = PAN.y = PAN.vx = PAN.vy = 0;
-  if (s.unseen !== null && s.last === d) { this.G = s.G.filter(k => k !== s.unseen); this.k = s.unseen; this.sitDay = d; this.sitAt(0, true); return; }      // the bell rang and nobody has seen the lotus open yet
+  if (o && o.map) { this.go('map'); return; }
+  if (s.unseen !== null && s.last === d) { if (!document.hidden) STORE.set({ unseen: null }); this.G = s.G.filter(k => k !== s.unseen); this.k = s.unseen; this.sitDay = d; this.sitAt(0, true); return; }      // the bell rang and nobody has seen the lotus open yet
   if (!this.n) { this.go('map'); return; } if (this.n > 8 || satOn(s, d)) { this.go('asleep', o); return; } this.waited = d - s.last - 1 >= WAITED; this.go('wait', o); }
 // the bell has rung: today's lotus is kept at once, so closing the app now loses nothing. It belongs to the day the sit began
-keep(k) { if (CUTS) return; const s = STORE.load(); if (s.G.includes(k) || s.last === this.sitDay) return; s.sit = null; s.unseen = k; s.G.push(k); s.days.push(this.sitDay); s.last = this.sitDay; s.seat = s.G.length < 9 ? this.rest(k) : null; STORE.save(s); try { navigator.storage.persist(); } catch (e) {} }
-// back from the background (a Home Screen app can sleep for days without reloading): a new day opens like a new day
-back() { const p = this.phase; if (this.run) { if (!(this.run.was === 'after' && today() !== this.day)) { this.resume(); return; } this.run = null; BELL.stop(); } if (CUTS || this.sheetOpen || !(p === 'map' || p === 'wait' || p === 'home' || p === 'asleep' || (p === 'sit' && this.did.keep)) || !STORE.load().G.length) return; if (today() !== this.day || STORE.raw() !== STORE.seen) this.enter(); }
+keep(k, bell, hid) { if (CUTS) return; const s = STORE.load(); if (s.G.includes(k) || s.last === this.sitDay) return; s.sit = null; s.unseen = hid ? k : null; s.bell = bell; s.G.push(k); s.days.push(this.sitDay); s.last = this.sitDay; s.seat = s.G.length < 9 ? this.rest(k) : null; STORE.save(s); try { navigator.storage.persist(); } catch (e) {} }
+// back from the background (a Home Screen app can sleep for days without reloading): a new day opens like a new day, at the welcome
+back() { const p = this.phase; this.left = false; if (this.cut && today() === this.day) { this.uncut(); return; } this.cut = null; if (this.run) { if (!(this.run.was === 'after' && today() !== this.day)) { this.resume(); return; } this.run = null; BELL.stop(); } if (CUTS || this.sheetOpen || !(p === 'map' || p === 'wait' || p === 'home' || p === 'asleep' || (p === 'sit' && this.did.keep)) || !STORE.load().G.length) return; if (today() !== this.day) this.fresh(); else if (STORE.raw() !== STORE.seen) this.enter(); }
 go(phase, o) { this.still = false; this.under = null; this.ask4(false); this.phase = phase; this.at = this.now(); this.did = {}; this.tapAt = null; this.o = o || {}; this.ready = false; this.auto = null;
   // the crickets and frogs are heard on the map and in the pond, not under the welcome (away: the welcome is gone)
   if (phase === 'swim' || phase === 'wait' || phase === 'home' || phase === 'asleep' || (phase === 'map' && this.away)) this.life(true); else this.life(false, phase === 'sit' ? 2.2 : .5); }
@@ -457,7 +467,7 @@ onTap(x, y) { this.wake(); const t = this.now(), u = t - this.at, p = this.phase
     if (x === undefined) { const o = this.seat === null ? [196, 640] : [SLOT[this.seat].x, SLOT[this.seat].y]; x = o[0]; y = o[1]; }
     const k = this.near(x, y), o = SLOT[k], on = Math.abs(x - o.x) < 160 * o.s && Math.abs(y - o.y) < 46 * o.s, hit = on ? -1 : this.lotusAt(x, y);
     if (hit >= 0) { this.stir(hit, t); return; } this.k = k; this.tapAt = t; }
-  else if (p === 'home' && this.ready && this.n === 1 && !this.askedWhen) { this.askedWhen = true; this.openWhen(() => { STORE.set({ asked: true }); this.tapAt = this.now(); }); }      // day one: when tomorrow, keep the pond close; then the cut to the map
+  else if (p === 'home' && this.ready && this.n < 9 && !this.askedWhen) { this.askedWhen = true; this.openWhen(() => { STORE.set({ asked: true }); this.tapAt = this.now(); }); }      // day one (or the next sit, if the app was closed before it could ask): when tomorrow, keep the pond close; then the cut to the map
   else if (p === 'asleep' && u > .4) { if (this.n === 1 && !this.askedWhen) { this.askedWhen = true; this.openWhen(() => STORE.set({ asked: true })); return; }      // closed before the day-one questions: ask now
     const hit = this.lotusAt(x, y), fr = this.n > 8 ? null : SLOT[this.seat], onFrog = fr && x !== undefined && Math.abs(x - fr.x) < 80 * fr.s && Math.abs(y - fr.y + 50 * fr.s) < 80 * fr.s; if (hit >= 0 && !onFrog) { this.stir(hit, t); return; } if (x === undefined) { const o = SLOT[this.seat ?? 0]; x = o.x; y = o.y - 20 * o.s; } this.drop = { x, y, t }; const f = this.n > 8 ? null : SLOT[this.seat]; if (!f) { this.k = this.nearest(x, y); this.tapAt = t; } else if (Math.abs(x - f.x) < Math.max(34, 140 * f.s) && y > f.y - Math.max(40, 170 * f.s) && y < f.y + Math.max(16, 50 * f.s)) { this.drop = null; this.k = this.seat; this.tapAt = t; } this.play('drop', .3, 1.2); this.life(true); }
   else if (p === 'sit' && this.run && !this.did.bell && u > this.o.began + 1) { if (this.ask && t - this.ask < 5 && y > 748) this.leave(); else this.ask = t; }      // during the silence a touch offers the way out
@@ -694,7 +704,7 @@ const INSTALL = { kind: null,
   const one = i => i.decode ? i.decode().catch(() => new Promise((ok, no) => { if (i.complete) return i.naturalWidth ? ok() : no(); i.onload = ok; i.onerror = no; })) : Promise.resolve();
 
   // the welcome: a tap, the leap, the plop with the splash, the name, then the map
-  const wel = document.getElementById('wel'), v = document.getElementById('wv'); const again = !CUTS && STORE.load().G.length > 0; let st = again ? 'gone' : 'idle', saidAt = 0, leave = 0; if (again) { wel.style.display = 'none'; pond.away = true; }      // the welcome is for a pond with no lotus yet; after that, straight to the pond
+  const wel = document.getElementById('wel'), v = document.getElementById('wv'); const late = !CUTS && pond.missed(); let st = late ? 'gone' : 'idle', saidAt = 0, leave = 0; if (late) { wel.style.display = 'none'; pond.away = true; }      // every opening and every reload begins at the welcome; only someone back right after the bell goes straight to their lotus
   const said = () => { if (st !== 'leap') return; shown(); st = 'said'; saidAt = performance.now(); wel.classList.add('said'); leave = setTimeout(done, 5500); };
   // 1→2: a new ring opens where it went in, and in the middle of it, cut to the same ring on the map
   const rw = document.getElementById('rw').getContext('2d'), done = () => { if (st !== 'said') return; st = 'going'; clearTimeout(leave); assets.then(() => { const t0 = performance.now(); pond.play('drop', .4, 1.1); const w = now => { const a = (now - t0) / 1000; rw.setTransform(2, 0, 0, 2, 0, 0); rw.clearRect(0, 0, 390, 844);
@@ -722,7 +732,7 @@ const INSTALL = { kind: null,
   const tb = document.getElementById('tb'), tm = document.getElementById('tm');
   tb.onclick = () => { const s = STORE.load(); document.getElementById('ts').textContent = `לוטוסים: ${s.G.length} · ${s.last === null ? 'עוד לא הייתה ישיבה' : satOn(s, today()) ? 'היום כבר הייתה ישיבה' : `ימים מאז הישיבה האחרונה: ${today() - s.last}`} · ${s.id}`; document.getElementById('tl').textContent = LOG.all.slice(-24).join('\n'); tm.hidden = !tm.hidden; tb.setAttribute('aria-expanded', String(!tm.hidden)); };
   tm.querySelectorAll('button').forEach(b => b.onclick = async () => { const k = b.dataset.t; if (k === 'push') { if (!STORE.load().rem) { b.textContent = REMIND.can() ? 'קודם מפעילים תזכורת, למטה במפה אחרי הישיבה' : 'אפשרי רק מהאייקון במסך הבית'; return; } try { b.textContent = (await REMIND.post({ test: true })).ok ? 'תגיע תוך דקה בערך. אפשר לנעול את המסך' : 'אין תזכורת רשומה'; } catch (e) { b.textContent = 'לא הצליח'; } return; } if (k === 'log') { try { await navigator.clipboard.writeText(navigator.userAgent + '\n' + LOG.all.join('\n')); b.textContent = 'הועתק'; } catch (e) { b.textContent = 'לא הצליח, אפשר לצלם מסך'; } return; } try { if (k === 'new') { if (STORE.load().rem) await REMIND.off(); localStorage.removeItem(KEY); localStorage.removeItem(KEY + '-skip'); localStorage.removeItem(KEY + '-log'); localStorage.removeItem(KEY + '-out'); localStorage.removeItem(KEY + '-added'); } else if (k === 'eight') { const d = today(); STORE.set({ G: [0, 1, 2, 3, 4, 5, 6, 7], days: [8, 7, 6, 5, 4, 3, 2, 1].map(i => d - i), last: d - 1, seat: 8, asked: true }); } else localStorage.setItem(KEY + '-skip', SKIP + +k); } catch (e) {} location.reload(); });
-  const back = () => { if (st !== 'gone' || !pond.phase) return; if (document.hidden) pond.hid(); else { pond.back(); SITS.send(); if (Date.now() - synced > 36e5) { synced = Date.now(); REMIND.sync(); } } }; let synced = Date.now(); document.addEventListener('visibilitychange', back); addEventListener('pageshow', back);
+  const back = () => { if (st !== 'gone' || !pond.phase) return; if (document.hidden) pond.hid(); else { pond.back(); SITS.send(); if (Date.now() - synced > 36e5) { synced = Date.now(); REMIND.sync(); } } }; let synced = Date.now(); document.addEventListener('visibilitychange', back); addEventListener('pageshow', back); addEventListener('pagehide', () => pond.bye());
   window.__pond = pond;
   // drag the map: the stage is scaled, so moves are measured in its own pixels; a drag is never a tap
   let hold = 0; const tapEl = document.getElementById('tap'), scaleK = () => stage.getBoundingClientRect().width / 390;
@@ -736,8 +746,10 @@ const INSTALL = { kind: null,
   tapEl.addEventListener('pointerup', up); tapEl.addEventListener('pointercancel', up);
   const assets = Promise.all([...document.querySelectorAll('#stage img')].map(one)), first = new Image(); first.src = v.poster;
   assets.then(() => pond.componentDidMount(), () => { document.getElementById('wait').style.display = 'none'; document.getElementById('lost').style.display = 'block'; });
-  const open = () => { document.body.classList.add('ready'); document.getElementById('tap').addEventListener('click', tap); setTimeout(() => { if (st === 'idle') wel.classList.add('hint'); }, 1500); };
-  again ? assets.then(open, () => {}) : one(first).then(open, open);
+  const hint = () => setTimeout(() => { if (st === 'idle') wel.classList.add('hint'); }, 1500), open = () => { document.body.classList.add('ready'); document.getElementById('tap').addEventListener('click', tap); hint(); };
+  // the same welcome again, without a reload: the app was left open overnight
+  pond.fresh = () => { clearTimeout(leave); pond.away = false; pond.enter({ map: 1 }); wel.classList.remove('said', 'hint'); rw.setTransform(1, 0, 0, 1, 0, 0); rw.clearRect(0, 0, 780, 1688); v.pause(); try { v.currentTime = 0; } catch (e) {} wf.style.visibility = ''; st = 'idle'; wel.style.display = ''; hint(); };
+  late ? assets.then(open, () => {}) : one(first).then(open, open);
 })();
 </script>
 </body>
