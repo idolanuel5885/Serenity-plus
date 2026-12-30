@@ -38,6 +38,11 @@ describe('pond-sits', () => {
     expect(Object.keys(insert.mock.calls[0][0])).not.toContain('name');
   });
 
+  it('keeps the code of a tester\'s link, and the sit even if the code is broken', async () => {
+    expect((await call({ sits: [{ ...sit, link: 'k7m2' }, { ...sit, link: 'x; drop' }, { ...sit, link: 7 }] })).body).toEqual({ saved: 3 });
+    expect(insert.mock.calls.map(([row]) => row.link)).toEqual(['k7m2', undefined, undefined]);
+  });
+
   it('is fine with a sit sent twice', async () => {
     insert.mockResolvedValue({ error: { code: '23505' } });
     expect((await call({ sits: [sit] })).status).toBe(200);

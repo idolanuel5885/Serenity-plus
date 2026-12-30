@@ -2,23 +2,27 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSupabase } from '../../../lib/supabase';
 
 // Records finished sits from the pond (public/demo). The table and its rules are in supabase/pond-sits.sql.
-// Only a random pond id, the day, the time and the length are kept. Nothing here may log a sit.
+// Only a random pond id, the day, the time, the length and the code of a tester's link are kept. Nothing here may log a sit.
 
-type Row = { id: string; pond: string; day: string; started_at: string; seconds: number };
+type Row = { id: string; pond: string; day: string; started_at: string; seconds: number; link?: string };
 
 const POND = /^[pt][a-z0-9]{10}$/;
+const LINK = /^[a-z0-9]{4}$/;
 const LENGTHS = [10, 60, 180, 300, 600, 1200, 1800, 3600];
 const DAY_MS = 864e5;
 
 function toRow(value: unknown): Row | null {
   if (!value || typeof value !== 'object') return null;
-  const { pond, day, at, seconds } = value as Record<string, unknown>;
+  const { pond, day, at, seconds, link } = value as Record<string, unknown>;
   if (typeof pond !== 'string' || !POND.test(pond)) return null;
   if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(day))) return null;
   if (typeof at !== 'number' || !Number.isInteger(at)) return null;
   if (at > Date.now() + 2 * DAY_MS || at < Date.now() - 400 * DAY_MS) return null;
   if (typeof seconds !== 'number' || !LENGTHS.includes(seconds)) return null;
-  return { id: `${pond}-${at.toString(36)}`, pond, day, started_at: new Date(at).toISOString(), seconds };
+  const row: Row = { id: `${pond}-${at.toString(36)}`, pond, day, started_at: new Date(at).toISOString(), seconds };
+  // a broken code loses the code, not the sit
+  if (typeof link === 'string' && LINK.test(link)) row.link = link;
+  return row;
 }
 
 export async function POST(request: NextRequest) {
