@@ -113,7 +113,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fcfcfc;overscroll-beh
 <div style="position: absolute; left:0;top:776px;width:390px;text-align:center;font-size:15px;color:#6b6b68;letter-spacing:0.12em">end the sit</div>
 </div>
 <div data-r="shut" style="opacity: 0">
-<div style="position: absolute; left:0;top:748px;width:390px;text-align:center;font-size:17px;line-height:30px;color:#2e2e2c;letter-spacing:0.1em">Close your eyes.<br>The bell will bring you back.</div>
+<div style="position: absolute; left:0;top:748px;width:390px;text-align:center;font-size:17px;line-height:30px;color:#2e2e2c;letter-spacing:0.1em">Close your eyes.<br>One bell to begin, one bell to end.</div>
 </div>
 <div data-r="later" style="opacity: 0">
 <div style="position: absolute; left:0;top:744px;width:390px;text-align:center;font-size:17px;color:#2e2e2c;letter-spacing:0.1em">Today’s lotus has opened.</div>
@@ -252,7 +252,7 @@ const LOG = { all: [], add(m) { if (!TEST) return; this.all.push(new Date().toTi
 if (TEST) try { LOG.all = JSON.parse(localStorage.getItem(KEY + '-log')) || []; } catch (e) {}
 // the sit is one sound file: silence for exactly its length, then the bell. A locked iPhone stops the page's clock but keeps a playing file going, so the bell doesn't depend on the page being awake
 // (the silence is a 25 Hz tone nobody can hear, so the phone counts it as playing)
-// after the minutes a line says that the bell will bring you back, and LEAD seconds after the touch the same bell rings, softer, as the silence begins. Both bells are in the one file, so hearing the first means the last will be heard too
+// after the minutes a line says that one bell begins the sit and one ends it, and LEAD seconds after the touch the same bell rings, softer, as the silence begins. Both bells are in the one file, so hearing the first means the last will be heard too
 const LEAD = 6;
 const BELL = { a: null, n: 0, blobs: {}, on: false,
   el() { if (!this.a) { const a = this.a = new Audio(); a.preload = 'auto'; a.playsInline = true; for (const e of ['pause', 'ended', 'error', 'stalled']) a.addEventListener(e, () => { if (this.on) LOG.add('sound: ' + e + ' at ' + a.currentTime.toFixed(1)); });
